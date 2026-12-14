@@ -1,0 +1,56 @@
+# Dependencies and frontend output (keep package-lock.json)
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Rust and generated Tauri files (keep Cargo.lock and app icons)
+target/
+/app/src-tauri/gen/
+
+# Tests, local experiments and logs
+coverage/
+.nyc_output/
+.tmp*
+*.log
+*.pid
+*.pid.lock
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local guides, documentation site and its installer downloads
+/docs/
+/documentation/
+
+# Local configuration and signing credentials (keep environment examples)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.mobileprovision
+
+# Rebuildable planner index
+.planner/
+
+# Editor preferences and temporary files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Windows, macOS and Linux desktop metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.directory

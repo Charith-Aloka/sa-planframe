@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>Nex6One Planner Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F1F3F4;--surface:#FFFFFF;--surface-2:#F7F8F9;--sunken:#E8ECEF;--canvas:#FAFBFB;
+  --ink:#121920;--ink-2:#43515E;--ink-3:#6C7985;
+  --line:#D4DBE0;--line-2:#E3E8EB;
+  --accent:#2446C9;--accent-ink:#FFFFFF;--accent-soft:#E1E7FB;
+  --grid-dot:#CDD4D9;--edge:#8793A0;--grp:#EEF1F4;
+  --c-actor:#7A3FC4;--f-actor:#F2EAFC;
+  --c-front:#1D64C2;--f-front:#E5EEFA;
+  --c-gate:#4B5B6B;--f-gate:#E6EBF0;
+  --c-svc:#B4550A;--f-svc:#FCEDE0;
+  --c-data:#0A7E6E;--f-data:#DDF2EE;
+  --c-queue:#876A00;--f-queue:#F6EFD3;
+  --c-infra:#526577;--f-infra:#E9EEF2;
+  --c-ext:#666F7A;--f-ext:#F3F4F5;
+  --c-feat:#27803C;--f-feat:#E2F2E5;
+  --shadow:0 1px 2px rgba(18,25,32,.06),0 10px 30px -8px rgba(18,25,32,.12);
+  --f-display:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0D1115;--surface:#141A20;--surface-2:#181F26;--sunken:#0F1418;--canvas:#11171C;
+    --ink:#E3E9EE;--ink-2:#A5B1BC;--ink-3:#7A8692;
+    --line:#29333D;--line-2:#212A32;
+    --accent:#8499FF;--accent-ink:#0D1115;--accent-soft:#1C2651;
+    --grid-dot:#252F38;--edge:#687583;--grp:#161D24;
+    --c-actor:#BC97F4;--f-actor:#261C37;
+    --c-front:#72ABF4;--f-front:#122437;
+    --c-gate:#A0B0C0;--f-gate:#1C252E;
+    --c-svc:#F0A262;--f-svc:#33210F;
+    --c-data:#51C8B6;--f-data:#0D2B27;
+    --c-queue:#DABC52;--f-queue:#2D2610;
+    --c-infra:#A2B2C1;--f-infra:#1C242C;
+    --c-ext:#A7B0BA;--f-ext:#1A2026;
+    --c-feat:#70CD83;--f-feat:#14301B;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -8px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0D1115;--surface:#141A20;--surface-2:#181F26;--sunken:#0F1418;--canvas:#11171C;
+  --ink:#E3E9EE;--ink-2:#A5B1BC;--ink-3:#7A8692;
+  --line:#29333D;--line-2:#212A32;
+  --accent:#8499FF;--accent-ink:#0D1115;--accent-soft:#1C2651;
+  --grid-dot:#252F38;--edge:#687583;--grp:#161D24;
+  --c-actor:#BC97F4;--f-actor:#261C37;
+  --c-front:#72ABF4;--f-front:#122437;
+  --c-gate:#A0B0C0;--f-gate:#1C252E;
+  --c-svc:#F0A262;--f-svc:#33210F;
+  --c-data:#51C8B6;--f-data:#0D2B27;
+  --c-queue:#DABC52;--f-queue:#2D2610;
+  --c-infra:#A2B2C1;--f-infra:#1C242C;
+  --c-ext:#A7B0BA;--f-ext:#1A2026;
+  --c-feat:#70CD83;--f-feat:#14301B;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -8px rgba(0,0,0,.5);
+}
+.k-actor{--c:var(--c-actor);--f:var(--f-actor)}
+.k-front{--c:var(--c-front);--f:var(--f-front)}
+.k-gate{--c:var(--c-gate);--f:var(--f-gate)}
+.k-svc{--c:var(--c-svc);--f:var(--f-svc)}
+.k-data{--c:var(--c-data);--f:var(--f-data)}
+.k-queue{--c:var(--c-queue);--f:var(--f-queue)}
+.k-infra{--c:var(--c-infra);--f:var(--f-infra)}
+.k-ext{--c:var(--c-ext);--f:var(--f-ext)}
+.k-feat{--c:var(--c-feat);--f:var(--f-feat)}
+
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);padding-inline:16px;padding-block:0 88px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-family:var(--f-display);color:var(--ink);margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--sunken);border-radius:4px;padding:.08em .38em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:1080px;margin-inline:auto}
+.wide{max-width:1440px;margin-inline:auto}
+
+/* hero */
+.hero{padding-block:52px 30px;display:grid;gap:16px}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.022em;max-width:21ch}
+.lede{font-size:17px;line-height:1.6;color:var(--ink-2);max-width:66ch}
+
+/* mockup shell */
+.mock-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.mock{min-width:1120px;height:640px;display:grid;grid-template-rows:40px minmax(0,1fr);background:var(--surface);font-size:13px}
+.titlebar{display:flex;align-items:center;gap:14px;padding-inline:14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.lights{display:flex;gap:6px}
+.lights i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tt{font:700 13.5px var(--f-display)}
+.tt span{font:400 11.5px var(--f-mono);color:var(--ink-3);margin-left:8px}
+.tstat{margin-left:auto;display:flex;align-items:center;gap:7px;font:11.5px var(--f-mono);color:var(--ink-3)}
+.tstat i{width:7px;height:7px;border-radius:50%;background:var(--c-feat)}
+.btn-gen{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:7px;background:var(--accent);color:var(--accent-ink);font:600 12.5px var(--f-body);padding:6px 12px;cursor:pointer}
+.btn-gen:hover{filter:brightness(1.08)}
+.panes{display:grid;grid-template-columns:224px minmax(0,1fr) 324px;min-height:0}
+
+/* left pane */
+.pl{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;border-right:1px solid var(--line);background:var(--surface-2)}
+.pl-top{padding:10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.proj{display:flex;align-items:center;justify-content:space-between;font:700 13.5px var(--f-display);padding:2px 4px}
+.proj small{font:500 10.5px var(--f-mono);color:var(--ink-3);letter-spacing:.04em}
+.search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:0 8px;color:var(--ink-3)}
+.search input{border:0;outline:0;background:none;color:var(--ink);font:12.5px var(--f-body);padding:6px 0;width:100%;min-width:0}
+.search kbd{white-space:nowrap;flex:none;font:10.5px var(--f-mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--ink-3)}
+.search:focus-within{border-color:var(--accent)}
+.tree{overflow:auto;padding:6px 6px 10px;font:12px var(--f-mono)}
+.row{display:flex;align-items:center;gap:7px;width:100%;border:0;background:none;padding:2px 8px;border-radius:6px;text-align:left;cursor:pointer;color:var(--ink-2);white-space:nowrap;font:inherit;line-height:1.6}
+.row:hover{background:var(--sunken)}
+.row.on{background:var(--accent-soft);color:var(--ink)}
+.row.file{padding-left:26px}
+.row.top{padding-left:8px}
+.row.folder{color:var(--ink);font-weight:500}
+.row .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row .cnt{margin-left:auto;color:var(--ink-3);font-size:10.5px}
+.row .sw{width:8px;height:8px;border-radius:2px;background:var(--c);flex:none}
+.row .car{display:grid;flex:none;transition:transform .15s;color:var(--ink-3)}
+.row.closed .car{transform:rotate(-90deg)}
+.row.muted{color:var(--ink-3)}
+.row .tag{margin-left:auto;font-size:10px;color:var(--accent)}
+.layers{border-top:1px solid var(--line);padding:10px 10px 12px}
+.lh{font:600 10.5px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px;padding-inline:4px}
+.lg{display:flex;flex-wrap:wrap;gap:5px}
+.lchip{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 6px;font-size:11.5px;cursor:pointer;background:var(--surface);user-select:none}
+.lchip input{position:absolute;opacity:0;pointer-events:none}
+.lchip .dot{width:9px;height:9px;border-radius:50%;background:var(--c);border:1.5px solid var(--c)}
+.lchip.off{color:var(--ink-3);background:none}
+.lchip.off .dot{background:none}
+.lchip:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+
+/* canvas pane */
+.pc{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-width:0;min-height:0;background:var(--canvas);container-type:inline-size}
+.toolbar{margin:10px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tb{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--ink-2);cursor:pointer}
+.tb.sym{color:var(--c)}
+.tb:hover{background:var(--sunken)}
+.tb.on{background:var(--accent-soft);color:var(--accent)}
+.tsep{width:1px;height:20px;background:var(--line);margin-inline:5px}
+.swb{width:30px;height:30px;display:grid;place-items:center;border:0;background:none;border-radius:6px;cursor:pointer}
+.swb:hover{background:var(--sunken)}
+.swb i{width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line)}
+.tb-hint{margin-left:auto;font:10.5px var(--f-mono);color:var(--ink-3);padding-inline:8px;white-space:nowrap}
+@container (max-width:700px){.tb-hint{display:none}}
+.vpw{position:relative;min-height:0}
+.vp{position:absolute;inset:0;overflow:auto;background-image:radial-gradient(circle,var(--grid-dot) 1px,transparent 1.4px);background-size:18px 18px;background-attachment:local}
+.vp svg{display:block;margin:4px auto 10px}
+.toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.45;padding:8px 14px;border-radius:8px;box-shadow:var(--shadow)}
+.cfoot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:5px 10px;background:var(--surface-2)}
+.vtabs{display:flex;gap:2px}
+.vt{border:0;background:none;padding:4px 10px;border-radius:6px;font-size:12px;color:var(--ink-3);cursor:pointer;white-space:nowrap}
+.vt:hover{background:var(--sunken)}
+.vt.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.zoom{margin-left:auto;display:flex;align-items:center;gap:2px;font:11.5px var(--f-mono);color:var(--ink-2)}
+.zoom button{border:0;background:none;border-radius:6px;min-width:26px;height:24px;cursor:pointer;color:var(--ink-2);font:inherit}
+.zoom button:hover{background:var(--sunken)}
+.zoom span{min-width:40px;text-align:center}
+
+/* diagram */
+#dg .group rect{fill:var(--grp);stroke:var(--line);stroke-dasharray:5 4}
+#dg .group text{fill:var(--ink-3);font:600 9.5px var(--f-mono);letter-spacing:.08em}
+#dg .group.hi rect{stroke:var(--accent)}
+#dg .edge,#dg .elabel{pointer-events:none}
+#dg .edge .ln{fill:none;stroke:var(--edge);stroke-width:1.4;transition:stroke .2s}
+#dg .edge{transition:opacity .2s}
+#dg .edge.async .ln{stroke-dasharray:5 4}
+#dg .edge.hi .ln{stroke:var(--accent);stroke-width:2}
+#dg .edge.dim{opacity:.16}
+#dg .mk{fill:var(--edge)}
+#dg .mk-hi{fill:var(--accent)}
+#dg .node{cursor:pointer;transition:opacity .2s}
+#dg .node .box{fill:var(--f);stroke:var(--c);stroke-width:1.2}
+#dg .node.ext .box{stroke-dasharray:4 3}
+#dg .node .ring{fill:none;stroke:none}
+#dg .node.sel .ring{stroke:var(--accent);stroke-width:2}
+#dg .node:hover .box{stroke-width:2}
+#dg .node:focus{outline:none}
+#dg .node:focus-visible .ring{stroke:var(--accent);stroke-width:2;stroke-dasharray:3 3}
+#dg .node.dim{opacity:.26}
+#dg .node .ico{color:var(--c)}
+#dg .node .id{fill:var(--c);font:600 9.5px var(--f-mono);letter-spacing:.04em}
+#dg .node .nm{fill:var(--ink);font:600 12.5px var(--f-body)}
+#dg .node .sb{fill:var(--ink-3);font:10px var(--f-mono)}
+#dg .elabel rect{fill:var(--surface);stroke:var(--accent);stroke-width:1}
+#dg .elabel text{fill:var(--accent);font:600 10px var(--f-mono)}
+
+/* right pane */
+.pr{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;border-left:1px solid var(--line);background:var(--surface)}
+.pr-head{padding:8px 14px 0;border-bottom:1px solid var(--line)}
+.rpath{font:11px var(--f-mono);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtabs{display:flex;gap:2px;margin-top:4px}
+.rtab{border:0;background:none;padding:6px 10px 7px;font:600 12.5px var(--f-body);color:var(--ink-3);border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px}
+.rtab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.pr-body{overflow:auto;padding:14px 16px 24px}
+.fh{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 11px var(--f-body);color:var(--c);background:var(--f);border-radius:999px;padding:2px 9px 2px 7px}
+.fid{font:500 11px var(--f-mono);color:var(--ink-3)}
+.ftitle{font:700 20px/1.2 var(--f-display);margin:8px 0 12px}
+.props{margin:0 0 14px;display:grid;font-size:12.5px}
+.props div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--line-2)}
+.props dt{color:var(--ink-3);font:11.5px var(--f-mono);padding-top:1px}
+.props dd{margin:0;color:var(--ink)}
+.md{font-size:13px;line-height:1.55;color:var(--ink-2);display:grid;gap:6px}
+.md h4{font:700 11.5px var(--f-display);color:var(--ink);text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
+.md ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.md ul.cl{list-style:none;padding-left:0}
+.md .cl li{display:flex;gap:8px;align-items:flex-start}
+.cb{flex:none;width:13px;height:13px;border:1.5px solid var(--ink-3);border-radius:3px;margin-top:3px;position:relative}
+.done{color:var(--ink-3)}
+.done .cb{background:var(--c-feat);border-color:var(--c-feat)}
+.done .cb::after{content:"";position:absolute;left:3px;top:0;width:3.5px;height:7px;border:solid var(--surface);border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.wl{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-underline-offset:2px}
+.links{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:12.5px}
+.links h5{font:600 10.5px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-top:6px}
+.links ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.links .k{font:11px var(--f-mono);color:var(--ink-3)}
+.fchips{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
+.fchip{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:2px 8px;font:500 11.5px var(--f-body);cursor:pointer;color:var(--ink)}
+.fchip b{font:600 10.5px var(--f-mono);color:var(--c-feat);margin-right:4px}
+.none{color:var(--ink-3);font-size:12px}
+.st{font:600 11px var(--f-body);padding:1px 8px;border-radius:999px}
+.st-progress{background:var(--accent-soft);color:var(--accent)}
+.st-planned{background:var(--sunken);color:var(--ink-2)}
+.st-backlog{color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
+.ctx-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--surface-2)}
+.seg button{border:0;background:none;border-radius:5px;padding:3px 9px;font:600 11.5px var(--f-body);color:var(--ink-3);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.tok{font:11px var(--f-mono);color:var(--ink-3)}
+.copy{margin-left:auto;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 10px;font:600 11.5px var(--f-body);cursor:pointer}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+pre.ctx{margin:0;font:11px/1.6 var(--f-mono);white-space:pre-wrap;word-break:break-word;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;padding:12px}
+pre.ctx .h-h{color:var(--ink);font-weight:600}
+pre.ctx .h-q{color:var(--ink-3)}
+pre.ctx .h-t{color:var(--c-data)}
+pre.ctx .h-f{color:var(--c-actor)}
+pre.ctx .h-m{color:var(--c-svc)}
+pre.ctx b{color:var(--ink);font-weight:600}
+
+.cap{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:12px;font-size:13px;color:var(--ink-3)}
+.cap .lgl{display:inline-flex;align-items:center;gap:7px}
+.narrow-note{display:none}
+@media (max-width:1180px){.narrow-note{display:inline}}
+
+/* sections */
+.sec{padding-block:64px 0;display:grid;gap:22px}
+.sec > h2{font-size:clamp(23px,2.7vw,30px);font-weight:700;letter-spacing:-.012em;line-height:1.15}
+.intro{color:var(--ink-2);max-width:68ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.two h3{font-size:15px;font-weight:700;margin-bottom:10px}
+ul.ticks{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.ticks li{padding-left:18px;position:relative;color:var(--ink-2)}
+ul.ticks li b{color:var(--ink)}
+ul.ticks li::before{content:"";position:absolute;left:1px;top:.6em;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+.callout{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px 20px;font-size:16px;max-width:80ch}
+.borrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.bcol{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px;align-content:start}
+.bcol h3{font-size:19px;font-weight:700}
+.bsub{font-size:13px;color:var(--ink-3);margin-top:-8px}
+.bcol dl{margin:0;display:grid;gap:11px}
+.bcol dt{font-weight:600;font-size:14px}
+.bcol dd{margin:0;font-size:14px;color:var(--ink-2)}
+.igroup{display:grid;gap:14px}
+.igroup + .igroup{margin-top:18px}
+.igroup > h3{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px 32px}
+.idea{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;align-content:start}
+.idea header{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.idea h4{font:700 16px/1.3 var(--f-display)}
+.idea p{font-size:14.5px;color:var(--ink-2)}
+.ph{flex:none;font:600 10.5px var(--f-mono);letter-spacing:.05em;padding:2px 7px;border-radius:4px;text-transform:uppercase}
+.ph1{background:var(--accent-soft);color:var(--accent)}
+.ph2{background:var(--f-feat);color:var(--c-feat)}
+.ph3{background:var(--f-svc);color:var(--c-svc)}
+.flow{display:grid;grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.fbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.fbox.truth{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fl{font:600 10.5px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+.fbox strong{font:600 14.5px var(--f-display)}
+.fbox span{font-size:13px;color:var(--ink-2)}
+.fbox span + strong{margin-top:6px}
+.fbox ul{margin:0;padding-left:16px;font-size:13px;color:var(--ink-2);display:grid;gap:2px}
+.farrow{display:grid;place-items:center;align-content:center;gap:2px;color:var(--ink-3);font:11px var(--f-mono);text-align:center}
+.farrow b{font-size:20px;font-weight:400;color:var(--accent)}
+.farrow .v{display:none}
+@media (max-width:760px){.flow{grid-template-columns:1fr}.farrow .h{display:none}.farrow .v{display:inline}}
+.reasons{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2);max-width:70ch}
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.code{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.code .ch{font:500 11.5px var(--f-mono);color:var(--ink-3);padding:8px 14px;border-bottom:1px solid var(--line-2);background:var(--surface-2)}
+.code pre{margin:0;padding:14px;overflow-x:auto;font:12.5px/1.65 var(--f-mono);color:var(--ink-2)}
+.code .c{color:var(--ink-3)}
+.code .k{color:var(--c-actor)}
+.code .s{color:var(--c-data)}
+.code .h{color:var(--ink);font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{padding:9px 14px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--surface-2)}
+.tbl td:first-child{white-space:nowrap}
+.tbl .sym{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.tbl .sym .ic{color:var(--c)}
+.tbl .fold{font:12px var(--f-mono);color:var(--ink-3);white-space:nowrap}
+.tbl .mut{color:var(--ink-2)}
+.rels{display:flex;flex-wrap:wrap;gap:8px}
+.rel{display:inline-flex;align-items:center;gap:7px;font:500 12.5px var(--f-mono);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--surface);color:var(--ink-2)}
+.rel svg{color:var(--edge)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:10px;align-content:start}
+.phase .pn{font:600 11px var(--f-mono);letter-spacing:.07em;text-transform:uppercase}
+.phase h3{font-size:18px}
+.phase ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;color:var(--ink-2)}
+.qs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.qs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 32px;padding:14px 0;border-bottom:1px solid var(--line)}
+.qs b{font-weight:600}
+.qs span{color:var(--ink-2);font-size:14.5px}
+@media (max-width:700px){.qs li{grid-template-columns:1fr}}
+.crumbs{display:flex;align-items:center;gap:6px;padding:0 16px 6px;font-size:12px;color:var(--ink-3);min-height:26px}
+.crumbs button{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:2px 6px;border-radius:5px;color:var(--accent);cursor:pointer;font:600 12px var(--f-body)}
+.crumbs button:hover{background:var(--sunken)}
+.crumbs b{color:var(--ink);font-weight:600}
+.crumbs .lvl{margin-left:auto;font:10.5px var(--f-mono);color:var(--ink-3)}
+#dg .frame.boundary rect{fill:var(--f-svc);fill-opacity:.4;stroke:var(--c-svc);stroke-width:1.3}
+#dg .frame.boundary text{fill:var(--c-svc);font:600 9.5px var(--f-mono);letter-spacing:.08em}
+#dg .frame.hi rect{stroke:var(--accent)}
+#dg .colh{fill:var(--ink-3);font:600 9px var(--f-mono);letter-spacing:.08em}
+#dg .node.ghost .box{fill:var(--surface);stroke-dasharray:4 3}
+#dg .node .gh,#dg .node .inb{color:var(--c)}
+#dg .node .mth{fill:var(--ink-2);font:700 9.5px var(--f-mono);letter-spacing:.04em}
+#dg .node .pth{fill:var(--ink);font:600 10.5px var(--f-mono)}
+#dg .elabel.step rect{fill:var(--accent);stroke:none}
+#dg .elabel.step text{fill:var(--accent-ink)}
+.row.d2{padding-left:22px}
+.row.d3{padding-left:38px}
+.row.d4{padding-left:52px}
+.row.sub{cursor:default;color:var(--ink-3);font-size:11px}
+.row.sub:hover{background:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.steps .n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 10.5px/20px var(--f-mono);text-align:center}
+.steps .ft{display:block;font:10.5px var(--f-mono);color:var(--ink-3);margin-top:2px}
+.btn-in{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:7px;padding:4px 10px;font:600 12px var(--f-body);cursor:pointer;justify-self:start;margin-top:4px}
+.btn-in:hover{filter:brightness(1.05)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<header class="page hero">
+  <p class="eyebrow">Nex6One · Software planner · concept</p>
+  <h1>Draw the system. Every symbol is a file your AI can read.</h1>
+  <p class="lede">A planning tool for developers who build with AI. You draw actors, frontends, services, data and infrastructure. Each symbol is a Markdown file you write in, and any part of the plan exports as one Markdown file an AI can build from. This page reads back your two sketches, borrows from draw.io, Obsidian and Notion, and adds my own ideas. The mockup below is clickable.</p>
+</header>
+
+<section class="wide" aria-label="Workspace mockup">
+  <div class="mock-scroll">
+    <div class="mock">
+      <div class="titlebar">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="tt">ITSM Platform<span id="tpath">views/system-overview.canvas</span></div>
+        <div class="tstat"><i aria-hidden="true"></i><span id="tstat">Saved</span></div>
+        <button class="btn-gen" id="btnGen" type="button"></button>
+      </div>
+      <div class="panes">
+        <aside class="pl" aria-label="Project files">
+          <div class="pl-top">
+            <div class="proj">ITSM Platform <small>PROJECT</small></div>
+            <label class="search"><span id="searchIco"></span><input id="q" type="search" placeholder="Search files" aria-label="Search files"><kbd>Ctrl K</kbd></label>
+          </div>
+          <div class="tree" id="tree"></div>
+          <div class="layers">
+            <div class="lh">Layers</div>
+            <div class="lg" id="layers"></div>
+          </div>
+        </aside>
+        <div class="pc">
+          <div class="toolbar" id="toolbar" role="toolbar" aria-label="Symbols and styles"></div>
+          <div class="crumbs" id="crumbs"></div>
+          <div class="vpw">
+            <div class="vp" id="vp">
+              <svg id="dg" role="img" aria-label="System overview diagram of the ITSM platform"></svg>
+            </div>
+            <div class="toast" id="toast" role="status" hidden></div>
+          </div>
+          <div class="cfoot">
+            <div class="vtabs" id="vtabs"></div>
+            <div class="zoom">
+              <button id="zOut" type="button" aria-label="Zoom out">−</button>
+              <span id="zPct">100%</span>
+              <button id="zIn" type="button" aria-label="Zoom in">+</button>
+              <button id="zFit" type="button">Fit</button>
+            </div>
+          </div>
+        </div>
+        <aside class="pr" aria-label="File view">
+          <div class="pr-head">
+            <div class="rpath" id="rpath"></div>
+            <div class="rtabs" role="tablist">
+              <button class="rtab" data-tab="file" role="tab" type="button">File</button>
+              <button class="rtab" data-tab="ctx" role="tab" type="button">Context</button>
+            </div>
+          </div>
+          <div class="pr-body" id="rbody"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <div class="cap">
+    <span>Example project: an ITSM service desk, with invented data. Click a symbol or a file to open it. Pick a feature to light up its path. Double-click Ticket Service to go inside it. Open Context to see what an AI receives.</span>
+    <span class="lgl"><svg width="26" height="8" aria-hidden="true"><path d="M1 4h24" stroke="currentColor" stroke-width="1.6"/></svg>sync call</span>
+    <span class="lgl"><svg width="26" height="8" aria-hidden="true"><path d="M1 4h24" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/></svg>async event</span>
+    <span class="narrow-note">Scroll sideways inside the frame to see all three panels.</span>
+  </div>
+</section>
+
+<main class="page">
+<section class="sec" id="read">
+  <h2>Your idea, as I read it</h2>
+  <div class="two">
+    <div>
+      <h3>Layout sketch</h3>
+      <ul class="ticks">
+        <li><b>Left:</b> the project's file structure.</li>
+        <li><b>Center:</b> the diagram, with a toolbar along the top for symbols and editing (colors, text and so on).</li>
+        <li><b>Right:</b> the file view for whatever is selected.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Notes</h3>
+      <ul class="ticks">
+        <li>Model the whole system: actors and how they enter, frontends and their features, backends, microservices, caches, databases, CDN.</li>
+        <li>Every symbol is a Markdown file. Double-click one, such as an Admin actor, to write its details.</li>
+        <li>Everything is saved as .md files plus a SQLite database.</li>
+        <li>Generate Markdown for one feature, one section such as the frontend, or the whole system.</li>
+        <li>Made for developers who build with AI. A picture of a state or ER diagram is weak input for an AI. Structured text works.</li>
+        <li>Project and feature management, big enough to plan a full ITSM tool.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="callout">The strongest part of the idea is that the diagram and the Markdown are the same data. You think in the picture, the AI reads the text, and nobody keeps the two in sync by hand.</p>
+</section>
+
+<section class="sec" id="borrow">
+  <h2>What to take from draw.io, Obsidian and Notion</h2>
+  <p class="intro">Each tool is good at one part of this: draw.io at drawing, Obsidian at linked Markdown files you own, Notion at structured data you can view in many ways.</p>
+  <div class="borrow">
+    <article class="bcol">
+      <h3>draw.io</h3>
+      <p class="bsub">The diagram editor</p>
+      <dl>
+        <div><dt>Shape libraries</dt><dd>A searchable palette. Here the shapes are typed: actor, service, database, queue.</dd></div>
+        <div><dt>Containers</dt><dd>Group the frontends, a cluster or a bounded context. Move the group and its members follow.</dd></div>
+        <div><dt>Pages</dt><dd>Several diagrams in one file. Here: several views of one model, such as overview, ticket flow and infra.</dd></div>
+        <div><dt>Layers</dt><dd>Show or hide actors, backend, data and infra. Try the layer chips in the mockup.</dd></div>
+        <div><dt>Format panel</dt><dd>Fill, stroke, font and line style. This is the toolbar in your sketch.</dd></div>
+        <div><dt>Connectors and auto-layout</dt><dd>Lines stay attached, route around boxes and carry labels. One click tidies the diagram.</dd></div>
+      </dl>
+    </article>
+    <article class="bcol">
+      <h3>Obsidian</h3>
+      <p class="bsub">Linked Markdown you own</p>
+      <dl>
+        <div><dt>A vault is a plain folder</dt><dd>Markdown files on disk. They work with git and with any editor or AI tool.</dd></div>
+        <div><dt>Properties</dt><dd>Frontmatter fields at the top of each file: id, type, status, tech. These become the fields of each symbol.</dd></div>
+        <div><dt>Links, backlinks, graph</dt><dd>Write [[Tickets DB]] anywhere. "What links here?" is answered automatically.</dd></div>
+        <div><dt>JSON Canvas</dt><dd>Obsidian's open canvas format, where a card can point to a file. Save views in it and the plan also opens in Obsidian.</dd></div>
+        <div><dt>Quick switcher and command palette</dt><dd>Jump to any element or run any action from the keyboard.</dd></div>
+        <div><dt>Templates</dt><dd>Each symbol type starts from its own template.</dd></div>
+      </dl>
+    </article>
+    <article class="bcol">
+      <h3>Notion</h3>
+      <p class="bsub">Structured data, many views</p>
+      <dl>
+        <div><dt>Databases with views</dt><dd>The same records as a table, a board or a timeline. Features on a kanban board by status.</dd></div>
+        <div><dt>Relations and rollups</dt><dd>Feature to actors to services, with a rollup such as "services this feature touches".</dd></div>
+        <div><dt>Slash commands</dt><dd>Type / in a file to insert an endpoint, an entity table or acceptance criteria.</dd></div>
+        <div><dt>@ mentions</dt><dd>Mention any element in a note. The mention shows up in that element's backlinks.</dd></div>
+        <div><dt>Page templates</dt><dd>"New microservice" fills in the standard sections for you.</dd></div>
+        <div><dt>Block editor</dt><dd>Toggles and callouts keep long specs readable.</dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section class="sec" id="ideas">
+  <h2>Ideas I would add</h2>
+  <p class="intro">The phase tags match the build order further down.</p>
+  <div class="igroup">
+    <h3>Make the plan readable by AI</h3>
+    <div class="ideas">
+      <article class="idea"><header><h4>The diagram is a view of a model</h4><span class="ph ph1">Phase 1</span></header><p>draw.io saves shapes. This app saves typed elements and typed relations, and each diagram is one view of them. Tickets DB can appear on three views and still be one file. Removing a box from a view does not delete the element. The C4 model and Structurizr work the same way.</p></article>
+      <article class="idea"><header><h4>Relations that read as sentences</h4><span class="ph ph1">Phase 1</span></header><p>Every line has a kind: uses, calls, reads, writes, publishes, subscribes, verifies, serves. The export turns each line into a sentence, such as "Ticket Service publishes to Event Bus (ticket.created)". Solid lines are sync calls and dashed lines are async events.</p></article>
+      <article class="idea"><header><h4>Context packs</h4><span class="ph ph1">Phase 1</span></header><p>One click turns a feature, a section or the whole system into a single .md file: goal, acceptance criteria, an elements table, relations as sentences, a Mermaid diagram and the rules to respect. Presets for CLAUDE.md, AGENTS.md and Cursor rules, with a token count. The Context tab in the mockup builds one live.</p></article>
+      <article class="idea"><header><h4>Stable IDs</h4><span class="ph ph1">Phase 1</span></header><p>ACT-03, FEAT-012 and SVC-01 live in the frontmatter, so renaming never breaks a link. You can tell an agent "implement FEAT-012" and cite the same ID in the commit.</p></article>
+      <article class="idea"><header><h4>Entities as text</h4><span class="ph ph1">Phase 1</span></header><p>Tables and fields are written as Markdown tables inside the database's file. The ER picture is drawn from that text, so the AI gets exact field names, types and constraints.</p></article>
+      <article class="idea"><header><h4>Features are paths through the system</h4><span class="ph ph2">Phase 2</span></header><p>A feature lists the elements it touches. Select it and the canvas lights up its path; try FEAT-001 to FEAT-004 in the mockup. The reverse comes free: open Tickets DB and see every feature that depends on it before you change it.</p></article>
+    </div>
+  </div>
+  <div class="igroup">
+    <h3>Keep a big plan manageable</h3>
+    <div class="ideas">
+      <article class="idea"><header><h4>Go inside a service</h4><span class="ph ph1">Phase 1</span></header><p>Double-click a service to open its inner view: the API endpoints, the use cases that handle them, and the adapters that reach the database, cache and event bus. Those outside elements appear as dashed references, not copies. Pick a feature there and the diagram numbers the steps it takes. Try Ticket Service in the mockup.</p></article>
+      <article class="idea"><header><h4>Plan linter</h4><span class="ph ph2">Phase 2</span></header><p>Warnings such as a feature without acceptance criteria, an actor without an entry point, two services writing the same database, an endpoint without auth, or an element on no view. Each feature gets a completeness score. Gaps in the plan are where the AI starts guessing.</p></article>
+      <article class="idea"><header><h4>Type to draw</h4><span class="ph ph2">Phase 2</span></header><p>A command bar that accepts <code>Admin -&gt; Admin Console -&gt; API Gateway -&gt; Identity</code> and creates the symbols, files and lines. Developers often type faster than they drag.</p></article>
+      <article class="idea"><header><h4>Feature board</h4><span class="ph ph2">Phase 2</span></header><p>The same feature files shown as a kanban board by status or a table by priority, like a Notion database. Moving a card updates the file's frontmatter.</p></article>
+    </div>
+  </div>
+  <div class="igroup">
+    <h3>Connect to the AI tools you already use</h3>
+    <div class="ideas">
+      <article class="idea"><header><h4>MCP server</h4><span class="ph ph3">Phase 3</span></header><p>The app runs a local MCP server. Claude Code or Cursor can call <code>get_feature_context("FEAT-001")</code> or <code>list_features(status: "planned")</code>, and mark a feature done once it is built. The agent always reads the current plan.</p></article>
+      <article class="idea"><header><h4>AI assist in the app</h4><span class="ph ph3">Phase 3</span></header><p>Draft a plan from a pasted requirements doc, fill a symbol's template from its connections, or ask for a review against the linter rules.</p></article>
+      <article class="idea"><header><h4>Versions and diffs</h4><span class="ph ph3">Phase 3</span></header><p>Tag the plan as MVP or v2. The difference between two tags exports as a change spec, for example "add SLA Service; Ticket Service now publishes sla events".</p></article>
+      <article class="idea"><header><h4>Templates and import</h4><span class="ph ph3">Phase 3</span></header><p>Starter plans for SaaS, ITSM and e-commerce. Import from docker-compose, an OpenAPI file or a Prisma schema to seed a plan from code that already exists.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="storage">
+  <h2>Files are the truth, SQLite is the index</h2>
+  <p class="intro">Your notes say .md files plus a SQLite database. I would make the files the single source of truth and let the app rebuild SQLite from them.</p>
+  <ul class="reasons">
+    <li>Files diff and merge in git, and any AI tool can read them without the app.</li>
+    <li>You can edit a file in VS Code or Obsidian and the app picks up the change.</li>
+    <li>If SQLite held the data, the .md files would be exports, and exports go stale.</li>
+  </ul>
+  <p class="intro">SQLite then does what it is good at: full-text search, graph questions such as "what touches Tickets DB?", the feature board and linter checks. Delete it and the app rebuilds it on the next open. Relations live in the frontmatter of the element they start from. The .canvas file holds only layout, so moving or recoloring a box never changes the plan.</p>
+  <div class="flow">
+    <div class="fbox truth">
+      <div class="fl">Source of truth</div>
+      <strong>Markdown files</strong>
+      <span>One per element. Frontmatter holds id, type, fields and relations.</span>
+      <strong>.canvas views</strong>
+      <span>Positions, sizes and colors, in JSON Canvas format.</span>
+    </div>
+    <div class="farrow"><span>file watcher</span><b class="h">→</b><b class="v">↓</b></div>
+    <div class="fbox">
+      <div class="fl">Index</div>
+      <strong>.planner/index.sqlite</strong>
+      <span>Elements, relations, feature slices and full-text search. Rebuilt from the files.</span>
+    </div>
+    <div class="farrow"><span>queries</span><b class="h">→</b><b class="v">↓</b></div>
+    <div class="fbox">
+      <div class="fl">Reads the index</div>
+      <ul><li>Canvas and file tree</li><li>Feature board</li><li>Search and backlinks</li><li>Plan linter</li><li>Context packs</li><li>MCP server</li></ul>
+    </div>
+  </div>
+  <div class="codes">
+    <div class="code">
+      <div class="ch">project folder</div>
+<pre>itsm-platform/
+├─ planner.json          <span class="c"># settings, ID counters</span>
+├─ actors/
+│  ├─ requester.md
+│  ├─ agent.md
+│  └─ admin.md
+├─ frontends/
+├─ features/
+│  └─ feat-001-submit-ticket.md
+├─ services/
+│  ├─ ticket-service.md
+│  └─ ticket-service/    <span class="c"># its inner view</span>
+│     ├─ inner.canvas
+│     ├─ api/post-tickets.md
+│     ├─ use-cases/create-ticket.md
+│     └─ adapters/ticket-repository.md
+├─ data/
+│  └─ tickets-db.md      <span class="c"># entities as tables</span>
+├─ infra/
+├─ external/
+├─ views/
+│  ├─ system-overview.canvas
+│  └─ ticket-flow.canvas
+├─ exports/
+│  └─ context-feat-001.md
+└─ .planner/
+   └─ index.sqlite       <span class="c"># rebuilt, not committed</span></pre>
+    </div>
+    <div class="code">
+      <div class="ch">actors/admin.md</div>
+<pre><span class="c">---</span>
+<span class="k">id</span>: <span class="s">ACT-03</span>
+<span class="k">type</span>: <span class="s">actor</span>
+<span class="k">name</span>: <span class="s">Admin</span>
+<span class="k">auth</span>: <span class="s">SSO + MFA</span>
+<span class="k">permissions</span>: [users, roles, sla_policies, queues]
+<span class="k">relations</span>:
+  - { <span class="k">kind</span>: uses, <span class="k">to</span>: <span class="s">FE-03</span>, <span class="k">via</span>: <span class="s">"SSO + MFA"</span> }
+<span class="c">---</span>
+
+<span class="h"># Admin</span>
+
+Configures the service desk: users, roles,
+SLA policies and queues.
+
+<span class="h">## Goals</span>
+- Onboard a team without engineering help
+- Change SLA targets without a deploy
+
+<span class="h">## Rules</span>
+- Every admin change is written to the audit log.
+- Session expires after 30 minutes idle.</pre>
+    </div>
+  </div>
+  <div class="code">
+    <div class="ch">.planner/index.sqlite (schema sketch)</div>
+<pre><span class="k">CREATE TABLE</span> elements   (id TEXT PRIMARY KEY, type TEXT, name TEXT, path TEXT, props JSON, updated_at INTEGER);
+<span class="k">CREATE TABLE</span> relations  (from_id TEXT, to_id TEXT, kind TEXT, note TEXT, is_async INTEGER);
+<span class="k">CREATE TABLE</span> feature_elements (feature_id TEXT, element_id TEXT);   <span class="c">-- the feature's path</span>
+<span class="k">CREATE TABLE</span> view_items (view TEXT, element_id TEXT, x REAL, y REAL, w REAL, h REAL, style JSON);
+<span class="k">CREATE VIRTUAL TABLE</span> search <span class="k">USING</span> fts5(id, name, body);</pre>
+  </div>
+</section>
+
+<section class="sec" id="types">
+  <h2>Symbol types and their templates</h2>
+  <p class="intro">Each type is a folder and a template. The template sets the frontmatter fields and the headings a new file starts with. Drill-down types live inside another element's inner view.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Symbol</th><th>Folder</th><th>Template fields</th></tr></thead>
+      <tbody id="typeRows"></tbody>
+    </table>
+  </div>
+  <h3 style="font-size:15px">Relation kinds</h3>
+  <div class="rels" id="relChips"></div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>Chosen stack</h2>
+  <p class="intro">Installed software for Windows, Ubuntu, macOS and iPad. One Tauri 2 codebase builds all of them. The logic lives in a shared Rust core used by the app, a command-line tool and the MCP server.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Part</th><th>Choice</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>App shell</td><td><b>Tauri 2</b></td><td class="mut">One codebase for Windows, Ubuntu, macOS and iOS. Installs are around 10 to 20 MB and use little memory, because Tauri uses the system's web view instead of shipping a browser.</td></tr>
+        <tr><td>Core logic</td><td><b>Rust</b> library, shared</td><td class="mut">Reads and writes .md and .canvas files, keeps the SQLite index and builds context exports. The app, the CLI and the MCP server all call the same code.</td></tr>
+        <tr><td>UI</td><td><b>React + TypeScript + Vite</b></td><td class="mut">The biggest ecosystem for the parts below. Zustand for app state.</td></tr>
+        <tr><td>Canvas</td><td><b>React Flow</b> (@xyflow/react)</td><td class="mut">Made for node-and-edge editors: a custom component per symbol type, handles, edge labels, minimap, zoom. MIT licensed.</td></tr>
+        <tr><td>Auto-layout</td><td><b>ELK.js</b></td><td class="mut">Layered layout for "tidy this diagram".</td></tr>
+        <tr><td>File editor</td><td><b>CodeMirror 6</b> + a properties form</td><td class="mut">The editor Obsidian is built on. Add a block editor such as TipTap later for Notion-style editing.</td></tr>
+        <tr><td>Files</td><td><b>JSON Canvas</b>, <b>notify</b> crate</td><td class="mut">The open canvas format for views, and a file watcher so edits made in VS Code or Obsidian show up.</td></tr>
+        <tr><td>Index</td><td><b>SQLite</b> (rusqlite) with FTS5</td><td class="mut">One local file, fast, with full-text search built in. Works on every platform, iOS included.</td></tr>
+        <tr><td>Diagrams in exports</td><td><b>Mermaid</b> text</td><td class="mut">AI models read it well and GitHub renders it.</td></tr>
+        <tr><td>AI connection</td><td><b>rmcp</b>, the Rust MCP SDK</td><td class="mut">The CLI runs a local MCP server that Claude Code and Cursor connect to. Desktop only.</td></tr>
+        <tr><td>Builds</td><td><b>GitHub Actions</b> + tauri-action</td><td class="mut">Builds the Windows installer, Ubuntu .deb and AppImage, and macOS .dmg on every push. iOS builds need a Mac.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="roadmap">
+  <h2>Build order</h2>
+  <div class="phases">
+    <article class="phase">
+      <div class="pn" style="color:var(--accent)">Phase 1 · MVP</div>
+      <h3>Draw and document</h3>
+      <ul>
+        <li>Three-panel layout; a project is a folder</li>
+        <li>Ten symbol types with templates; a new symbol creates its .md file</li>
+        <li>Double-click opens the file in the right panel</li>
+        <li>Go inside a service: endpoints, use cases, adapters, and each feature's numbered steps</li>
+        <li>Typed connectors saved in frontmatter, layout saved in .canvas</li>
+        <li>SQLite index and search</li>
+        <li>Context export for a selection or the whole system, with Mermaid</li>
+      </ul>
+    </article>
+    <article class="phase">
+      <div class="pn" style="color:var(--c-feat)">Phase 2</div>
+      <h3>Plan and manage</h3>
+      <ul>
+        <li>Features as paths, plus the feature board</li>
+        <li>Backlinks and "used by features"</li>
+        <li>Inner views for frontends (screens) and databases (entities)</li>
+        <li>Containers, layers, several views</li>
+        <li>Plan linter with a completeness score</li>
+        <li>Command palette and type-to-draw</li>
+      </ul>
+    </article>
+    <article class="phase">
+      <div class="pn" style="color:var(--c-svc)">Phase 3</div>
+      <h3>Connect the AI</h3>
+      <ul>
+        <li>Local MCP server</li>
+        <li>AI assist: plan from a PRD, fill templates, review</li>
+        <li>Versions and diffs exported as change specs</li>
+        <li>Starter templates and import from code</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="sec" id="questions">
+  <h2>Decide before building</h2>
+  <ul class="qs">
+    <li><b>Desktop app with local files, or a web app for teams?</b><span>Decided: installed software for Windows, Ubuntu, macOS and iPad, built with Tauri 2. Desktop comes first, then iPad.</span></li>
+    <li><b>Will several people edit one plan at the same time?</b><span>If yes, decide now. Real-time editing needs a CRDT such as Yjs and changes how files are saved.</span></li>
+    <li><b>Should AI run inside the app, or only through exports and MCP?</b><span>Exports and MCP first. They work with whatever AI tool the developer already pays for, and the app needs no API keys.</span></li>
+    <li><b>What is the product called?</b><span>This page uses "Nex6One Planner" as a placeholder.</span></li>
+  </ul>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const ICON={
+  select:'<path d="M3.5 2.2l8.8 5.1-4 1.1-1.9 3.9z" fill="currentColor"/>',
+  actor:'<circle cx="8" cy="5.2" r="2.6"/><path d="M3 14c.6-2.8 2.6-4.4 5-4.4s4.4 1.6 5 4.4"/>',
+  frontend:'<rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/><path d="M1.8 6h12.4"/>',
+  service:'<path d="M8 1.8l5.4 3.1v6.2L8 14.2l-5.4-3.1V4.9z"/>',
+  gateway:'<rect x="6" y="1.8" width="4" height="12.4" rx="1"/><path d="M1.6 5H6M1.6 11H6M10 8h4.4"/>',
+  database:'<ellipse cx="8" cy="3.8" rx="5" ry="1.9"/><path d="M3 3.8v8.4c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V3.8M3 8c0 1 2.2 1.9 5 1.9s5-.9 5-1.9"/>',
+  cache:'<path d="M9.2 1.6L3.6 9h4.2l-1 5.4L12.4 7H8.2z"/>',
+  queue:'<rect x="1.6" y="4.4" width="12.8" height="7.2" rx="1.2"/><path d="M5.2 4.4v7.2M8 4.4v7.2M10.8 4.4v7.2"/>',
+  cdn:'<circle cx="8" cy="8" r="6.2"/><ellipse cx="8" cy="8" rx="2.6" ry="6.2"/><path d="M1.8 8h12.4"/>',
+  external:'<rect x="1.8" y="3.8" width="10.4" height="10.4" rx="1.4" stroke-dasharray="2 1.6"/><path d="M7.5 8.5L14 2M9.8 2H14v4.2"/>',
+  feature:'<path d="M3.5 14.2V2.2M3.5 2.8h8.6l-1.9 2.9 1.9 2.9H3.5"/>',
+  endpoint:'<path d="M1.8 8h7.4M6.6 5.2L9.4 8l-2.8 2.8"/><rect x="10.6" y="3" width="3.6" height="10" rx="1"/>',
+  usecase:'<rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2.4"/><path d="M5.2 6.2h5.6M5.2 9.8h3.6"/>',
+  adapter:'<path d="M6 1.8v3M10 1.8v3M4.4 4.8h7.2v2.6a3.6 3.6 0 01-7.2 0zM8 11v3.2"/>',
+  link:'<path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/>',
+  layers:'<path d="M8 2L14 5.2 8 8.4 2 5.2z"/><path d="M2 8.2l6 3.2 6-3.2M2 11l6 3.2L14 11"/>',
+  up:'<path d="M8 13V3.5M4 7.2L8 3.2l4 4"/>',
+  note:'<path d="M2.5 2.5h11v7l-4 4h-7z"/><path d="M9.5 13.5v-4h4"/>',
+  text:'<path d="M3.2 3.2h9.6M8 3.2v9.8M6 13h4"/>',
+  caret:'<path d="M4.5 6.2L8 9.8l3.5-3.6"/>',
+  search:'<circle cx="7" cy="7" r="4.3"/><path d="M10.2 10.2L14 14"/>',
+  file:'<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M6.3 9.5h4M6.3 12h2.6"/>',
+  canvas:'<rect x="1.8" y="1.8" width="12.4" height="12.4" rx="1.6"/><rect x="4.2" y="4.4" width="3.6" height="2.8" rx=".5"/><rect x="8.6" y="8.8" width="3.6" height="2.8" rx=".5"/><path d="M7.8 5.8h1.6v3"/>',
+  db:'<ellipse cx="8" cy="3.8" rx="5" ry="1.9"/><path d="M3 3.8v8.4c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V3.8"/>'
+};
+const ico=(n,s)=>`<svg class="ic" viewBox="0 0 16 16" width="${s||16}" height="${s||16}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+const TYPES={
+  actor:{label:'Actor',folder:'actors',k:'actor',layer:'Actors'},
+  frontend:{label:'Frontend',folder:'frontends',k:'front',layer:'Frontend'},
+  cdn:{label:'CDN',folder:'infra',k:'infra',layer:'Infra'},
+  gateway:{label:'API gateway',folder:'services',k:'gate',layer:'Backend'},
+  service:{label:'Service',folder:'services',k:'svc',layer:'Backend'},
+  database:{label:'Database',folder:'data',k:'data',layer:'Data'},
+  cache:{label:'Cache',folder:'data',k:'data',layer:'Data'},
+  queue:{label:'Queue',folder:'data',k:'queue',layer:'Data'},
+  external:{label:'External system',folder:'external',k:'ext',layer:'Infra'},
+  endpoint:{label:'Endpoint',k:'gate',layer:'Backend'},
+  usecase:{label:'Use case',k:'svc',layer:'Backend'},
+  adapter:{label:'Adapter',k:'svc',layer:'Backend'},
+  feature:{label:'Feature',folder:'features',k:'feat'}
+};
+
+/* System-level elements. x/y are their positions on the System overview view. */
+const NODES=[
+ {id:'ACT-01',slug:'requester',name:'Requester',sub:'web · magic link',type:'actor',x:16,y:70,
+  props:[['role','Employee who reports an issue or asks for something'],['enters via','[[Requester Portal]] · email magic link'],['can','Create tickets, see own tickets, comment'],['devices','Desktop, mobile web']],
+  body:'Anyone in the company. Most sign in a few times a year.\n## Goals\n- Report a problem in under a minute\n- See progress without chasing the desk\n## Rules\n- No passwords. Sign-in is a magic link sent to the work email.'},
+ {id:'ACT-02',slug:'agent',name:'Agent',sub:'web · SSO',type:'actor',x:16,y:200,
+  props:[['role','Service desk agent, L1 and L2'],['enters via','[[Agent Workspace]] · company SSO'],['can','Work assigned queues, reassign, resolve'],['devices','Desktop']],
+  body:'Works in the Agent Workspace all day.\n## Goals\n- Clear the queue before any SLA breaches\n- See the full ticket history in one view\n## Rules\n- Agents only see queues they belong to.'},
+ {id:'ACT-03',slug:'admin',name:'Admin',sub:'web · SSO + MFA',type:'actor',x:16,y:330,
+  props:[['role','Configures the service desk'],['enters via','[[Admin Console]] · SSO + MFA'],['can','Users, roles, SLA policies, queues'],['devices','Desktop']],
+  body:'Configures the service desk: users, roles, SLA policies and queues.\n## Goals\n- Onboard a team without engineering help\n- Change SLA targets without a deploy\n## Rules\n- Every admin change is written to the audit log.\n- Session expires after 30 minutes idle.'},
+ {id:'FE-01',slug:'requester-portal',name:'Requester Portal',sub:'Next.js',type:'frontend',x:218,y:70,
+  props:[['platform','Web, responsive'],['framework','Next.js'],['auth','Magic link via [[Identity]]'],['served from','[[CDN]]']],
+  body:'## Screens\n- Home: my open tickets\n- New ticket form with attachments\n- Ticket detail with comments\n## Rules\n- Works on a 360px wide phone screen.'},
+ {id:'FE-02',slug:'agent-workspace',name:'Agent Workspace',sub:'React SPA',type:'frontend',x:218,y:200,
+  props:[['platform','Web, desktop only'],['framework','React SPA'],['auth','SSO via [[Identity]]'],['realtime','WebSocket queue updates']],
+  body:'## Screens\n- Queue list with SLA timers\n- Ticket detail with full history\n- Bulk assign and close\n## Rules\n- Queue updates appear without a page refresh.'},
+ {id:'FE-03',slug:'admin-console',name:'Admin Console',sub:'React SPA',type:'frontend',x:218,y:330,
+  props:[['platform','Web, desktop only'],['framework','React SPA'],['auth','SSO + MFA via [[Identity]]']],
+  body:'## Screens\n- Users and roles\n- SLA policies\n- Queues and routing rules\n- Audit log'},
+ {id:'CDN-01',slug:'cdn',name:'CDN',sub:'static assets',type:'cdn',x:218,y:424,
+  props:[['provider','Any edge CDN'],['serves','JS, CSS and images for all frontends'],['cache','Hashed assets 1 year, HTML not cached']],
+  body:'## Rules\n- Purge HTML on every release.'},
+ {id:'GW-01',slug:'api-gateway',name:'API Gateway',sub:'NGINX',type:'gateway',x:410,y:40,w:40,h:344,bar:true,
+  props:[['tech','NGINX or Kong'],['auth check','JWT verified with [[Identity]]'],['rate limit','100 requests/min per user'],['routes','/tickets, /sla, /auth']],
+  body:'Single entry point for all three frontends.\n## Rules\n- Reject requests without a valid token, except /auth/*.\n- Add an X-Request-Id header for tracing.'},
+ {id:'SVC-01',slug:'ticket-service',name:'Ticket Service',sub:'NestJS',type:'service',x:500,y:40,
+  props:[['language','TypeScript, NestJS'],['owns data','[[Tickets DB]]'],['publishes','ticket.created, ticket.assigned, ticket.resolved'],['scaling','2 to 6 pods']],
+  body:'Owns the ticket lifecycle from submit to resolve.\n## API\n- [[POST /tickets]]\n- [[GET /tickets/:id]]\n- [[PATCH /tickets/:id/assign]]\n- [[PATCH /tickets/:id/resolve]]\n- [[POST /tickets/:id/comments]]\n## Rules\n- Only Ticket Service writes to the tickets tables.\n- Every status change publishes an event.'},
+ {id:'SVC-02',slug:'sla-service',name:'SLA Service',sub:'Go',type:'service',x:500,y:136,
+  props:[['language','Go'],['reads','[[Tickets DB]] read replica'],['publishes','sla.warning, sla.breached'],['runs','Every minute']],
+  body:'Checks every open ticket against its SLA policy.\n## Rules\n- Warning at 80% of the target time, breach at 100%.\n- SLA targets come from policies set in the Admin Console.'},
+ {id:'SVC-03',slug:'notifications',name:'Notifications',sub:'NestJS',type:'service',x:500,y:232,
+  props:[['language','TypeScript, NestJS'],['consumes','ticket.*, sla.*'],['sends via','[[Email / SMS]]'],['retries','3, with backoff']],
+  body:'## Rules\n- One template per event type.\n- Respect each user\'s notification settings.'},
+ {id:'SVC-04',slug:'identity',name:'Identity',sub:'NestJS',type:'service',x:500,y:328,
+  props:[['language','TypeScript, NestJS'],['sign-in','Magic link, SSO (OIDC), MFA (TOTP)'],['issues','JWT, 15 min, plus refresh token'],['federates','[[Corporate IdP]]']],
+  body:'## Rules\n- Admin roles always require MFA.\n- Roles are mapped from IdP groups on each sign-in.'},
+ {id:'DB-01',slug:'tickets-db',name:'Tickets DB',sub:'PostgreSQL 16',type:'database',x:730,y:40,
+  props:[['engine','PostgreSQL 16'],['owner','[[Ticket Service]]'],['readers','[[SLA Service]] via replica'],['backups','Daily, plus 7 days point-in-time']],
+  body:'## Entities\n- `tickets`: id, title, status, priority, requester_id, assignee_id, sla_due_at\n- `comments`: id, ticket_id, author_id, body, internal, created_at\n- `sla_policies`: id, priority, response_mins, resolve_mins\n## Rules\n- Soft delete only. Tickets are never removed.'},
+ {id:'CA-01',slug:'cache',name:'Cache',sub:'Redis 7',type:'cache',x:730,y:136,
+  props:[['engine','Redis 7'],['used by','[[Ticket Service]]'],['keys','ticket:{id}, queue:{id}'],['TTL','5 min, cleared on ticket.* events']],
+  body:'## Rules\n- The cache is never the source of truth.'},
+ {id:'MQ-01',slug:'event-bus',name:'Event Bus',sub:'RabbitMQ',type:'queue',x:730,y:232,
+  props:[['engine','RabbitMQ'],['topics','ticket.*, sla.*'],['delivery','At least once'],['dead letters','events.dlq']],
+  body:'## Rules\n- Consumers must handle the same event twice.'},
+ {id:'EXT-01',slug:'email-sms',name:'Email / SMS',sub:'provider API',type:'external',x:730,y:328,
+  props:[['type','Third-party provider'],['contract','REST API, bounce webhooks'],['limits','100 messages per second'],['if down','Queue and retry, alert after 15 min']],
+  body:'Outside our control. Only Notifications talks to it.'},
+ {id:'EXT-02',slug:'corporate-idp',name:'Corporate IdP',sub:'OIDC · SAML',type:'external',x:730,y:424,
+  props:[['type','Customer identity provider'],['protocol','OIDC or SAML'],['claims used','email, groups'],['owner','Customer IT']],
+  body:'Groups map to roles: it-agents to Agent, it-admins to Admin.'}
+];
+const GROUP={id:'GRP-FE',name:'Frontends',x:206,y:34,w:164,h:366,members:['FE-01','FE-02','FE-03']};
+
+/* Elements that live inside Ticket Service (its drill-down). */
+const ep=(id,slug,method,path,sub,props,body)=>({id,slug,method,path,name:method+' '+path,sub,type:'endpoint',parent:'SVC-01',props:[['method',method],['path',path],...props],body});
+const INNER=[
+ ep('EP-01','api/post-tickets','POST','/tickets','create',[['auth','Requester or Agent JWT'],['request','title, description, priority?, attachments[]'],['response','201 { id, status }'],['handled by','[[CreateTicket]]']],
+  '## Errors\n- `400` title shorter than 5 or longer than 120 characters\n- `413` attachment over 10 MB\n## Rules\n- An Idempotency-Key header prevents double submits.'),
+ ep('EP-02','api/get-ticket','GET','/tickets/:id','read',[['auth','Owner, queue member or Admin'],['response','200 ticket with comments'],['handled by','[[GetTicket]]']],
+  '## Errors\n- `404` not found, or not visible to the caller'),
+ ep('EP-03','api/assign-ticket','PATCH','/tickets/:id/assign','assign',[['auth','Agent JWT'],['request','{ assignee_id }'],['response','200 ticket'],['handled by','[[AssignTicket]]']],
+  '## Errors\n- `403` agent is not in the ticket\'s queue\n- `409` ticket is already resolved'),
+ ep('EP-04','api/resolve-ticket','PATCH','/tickets/:id/resolve','resolve',[['auth','Agent JWT'],['request','{ resolution_note }'],['response','200 ticket'],['handled by','[[ResolveTicket]]']],
+  '## Errors\n- `400` note shorter than 10 characters\n- `409` ticket is already resolved'),
+ ep('EP-05','api/add-comment','POST','/tickets/:id/comments','comment',[['auth','Owner or queue member'],['request','{ body, internal? }'],['response','201 comment'],['handled by','[[AddComment]]']],
+  '## Errors\n- `404` ticket not visible to the caller'),
+ {id:'UC-01',slug:'use-cases/create-ticket',name:'CreateTicket',sub:'use case',type:'usecase',parent:'SVC-01',
+  props:[['input','title, description, priority, attachments'],['writes','[[TicketRepository]]'],['emits','ticket.created'],['returns','ticket id']],
+  body:'## Steps\n- Validate title length and attachment size\n- Default priority to P3 when missing\n- Save with status `new`\n- Emit ticket.created\n## Rules\n- Save and outbox row happen in one DB transaction.'},
+ {id:'UC-02',slug:'use-cases/get-ticket',name:'GetTicket',sub:'use case',type:'usecase',parent:'SVC-01',
+  props:[['reads','[[TicketCache]], then [[TicketRepository]] on a miss'],['checks','Caller can see the ticket']],
+  body:'## Rules\n- Never return tickets from queues the caller is not in.'},
+ {id:'UC-03',slug:'use-cases/assign-ticket',name:'AssignTicket',sub:'use case',type:'usecase',parent:'SVC-01',
+  props:[['input','ticket id, agent id'],['checks','Agent is in the ticket\'s queue'],['writes','[[TicketRepository]]'],['emits','ticket.assigned']],
+  body:'## Rules\n- Only new or open tickets can be assigned.'},
+ {id:'UC-04',slug:'use-cases/resolve-ticket',name:'ResolveTicket',sub:'use case',type:'usecase',parent:'SVC-01',
+  props:[['input','ticket id, resolution note'],['checks','Note is at least 10 characters'],['writes','[[TicketRepository]]'],['emits','ticket.resolved']],
+  body:'## Rules\n- Resolving a resolved ticket returns 409.'},
+ {id:'UC-05',slug:'use-cases/add-comment',name:'AddComment',sub:'use case',type:'usecase',parent:'SVC-01',
+  props:[['input','ticket id, body, internal flag'],['writes','[[TicketRepository]]'],['emits','ticket.commented']],
+  body:'## Rules\n- Internal comments are hidden from the requester.'},
+ {id:'AD-01',slug:'adapters/ticket-cache',name:'TicketCache',sub:'Redis client',type:'adapter',parent:'SVC-01',
+  props:[['talks to','[[Cache]]'],['keys','ticket:{id}'],['TTL','5 min']],
+  body:'## Rules\n- On a Redis error, fall through to the repository.'},
+ {id:'AD-02',slug:'adapters/ticket-repository',name:'TicketRepository',sub:'Prisma',type:'adapter',parent:'SVC-01',
+  props:[['talks to','[[Tickets DB]]'],['maps','tickets, comments'],['ORM','Prisma']],
+  body:'## Entities\n- `tickets`: id, title, status, priority, requester_id, assignee_id, sla_due_at\n- `comments`: id, ticket_id, author_id, body, internal, created_at\n## Rules\n- The only code that writes the tickets tables.'},
+ {id:'AD-03',slug:'adapters/event-publisher',name:'EventPublisher',sub:'outbox',type:'adapter',parent:'SVC-01',
+  props:[['talks to','[[Event Bus]]'],['pattern','Transactional outbox'],['topics','ticket.*']],
+  body:'## Rules\n- Events are sent after the DB commit, never before.'}
+];
+
+/* Relations. System level first, then inside Ticket Service. */
+const EDGES=[
+ {f:'ACT-01',t:'FE-01',k:'uses'},
+ {f:'ACT-02',t:'FE-02',k:'uses'},
+ {f:'ACT-03',t:'FE-03',k:'uses'},
+ {f:'CDN-01',t:'GRP-FE',k:'serves',note:'static assets'},
+ {f:'FE-01',t:'GW-01',k:'calls',note:'HTTPS, REST'},
+ {f:'FE-02',t:'GW-01',k:'calls',note:'HTTPS, REST and WebSocket'},
+ {f:'FE-03',t:'GW-01',k:'calls',note:'HTTPS, REST'},
+ {f:'GW-01',t:'SVC-01',k:'routes',note:'/tickets/*'},
+ {f:'GW-01',t:'SVC-02',k:'routes',note:'/sla/*'},
+ {f:'GW-01',t:'SVC-04',k:'verifies',note:'JWT on every request, /auth/*'},
+ {f:'SVC-01',t:'DB-01',k:'reads/writes'},
+ {f:'SVC-01',t:'CA-01',k:'caches',note:'ticket and queue reads'},
+ {f:'SVC-01',t:'MQ-01',k:'publishes',note:'ticket.created, ticket.assigned, ticket.resolved',async:true},
+ {f:'SVC-02',t:'DB-01',k:'reads',note:'read replica'},
+ {f:'SVC-02',t:'MQ-01',k:'publishes',note:'sla.warning, sla.breached',async:true},
+ {f:'MQ-01',t:'SVC-03',k:'delivers',note:'ticket.*, sla.*',async:true},
+ {f:'SVC-03',t:'EXT-01',k:'sends',note:'email and SMS'},
+ {f:'SVC-04',t:'EXT-02',k:'federates',note:'OIDC or SAML'},
+ {f:'GW-01',t:'EP-01',k:'routes'},{f:'GW-01',t:'EP-02',k:'routes'},{f:'GW-01',t:'EP-03',k:'routes'},{f:'GW-01',t:'EP-04',k:'routes'},{f:'GW-01',t:'EP-05',k:'routes'},
+ {f:'EP-01',t:'UC-01',k:'calls'},{f:'EP-02',t:'UC-02',k:'calls'},{f:'EP-03',t:'UC-03',k:'calls'},{f:'EP-04',t:'UC-04',k:'calls'},{f:'EP-05',t:'UC-05',k:'calls'},
+ {f:'UC-01',t:'AD-02',k:'writes'},{f:'UC-01',t:'AD-03',k:'emits',note:'ticket.created'},
+ {f:'UC-02',t:'AD-01',k:'reads'},{f:'UC-02',t:'AD-02',k:'reads',note:'on a cache miss'},
+ {f:'UC-03',t:'AD-02',k:'writes'},{f:'UC-03',t:'AD-03',k:'emits',note:'ticket.assigned'},
+ {f:'UC-04',t:'AD-02',k:'writes'},{f:'UC-04',t:'AD-03',k:'emits',note:'ticket.resolved'},
+ {f:'UC-05',t:'AD-02',k:'writes'},{f:'UC-05',t:'AD-03',k:'emits',note:'ticket.commented'},
+ {f:'AD-01',t:'CA-01',k:'caches'},
+ {f:'AD-02',t:'DB-01',k:'reads/writes'},
+ {f:'AD-03',t:'MQ-01',k:'publishes',async:true}
+];
+const KIND={uses:'uses',calls:'calls',routes:'routes to',verifies:'verifies tokens with','reads/writes':'reads and writes',reads:'reads',writes:'writes through',emits:'emits through',caches:'caches in',publishes:'publishes to',delivers:'delivers to',sends:'sends through',federates:'federates with',serves:'serves'};
+
+/* Views: each is its own .canvas file with positions over the same elements. */
+const VIEWS={
+  overview:{title:'System overview',file:'views/system-overview.canvas',level:'Level 1 · system',vw:890,vh:500,
+    items:NODES.map(n=>({id:n.id,x:n.x,y:n.y,w:n.w,h:n.h,bar:n.bar})),
+    frames:[{id:'GRP-FE',x:206,y:34,w:164,h:366,label:'FRONTENDS',cls:'group'}]},
+  'SVC-01':{title:'Ticket Service',file:'services/ticket-service/inner.canvas',level:'Level 2 · inside one service',vw:890,vh:456,owner:'SVC-01',
+    items:[
+      {id:'GW-01',x:14,y:196,w:122,ghost:true},
+      {id:'EP-01',x:176,y:44,w:156,h:44},{id:'EP-02',x:176,y:120,w:156,h:44},{id:'EP-03',x:176,y:196,w:156,h:44},{id:'EP-04',x:176,y:272,w:156,h:44},{id:'EP-05',x:176,y:348,w:156,h:44},
+      {id:'UC-01',x:384,y:44,w:132,h:44},{id:'UC-02',x:384,y:120,w:132,h:44},{id:'UC-03',x:384,y:196,w:132,h:44},{id:'UC-04',x:384,y:272,w:132,h:44},{id:'UC-05',x:384,y:348,w:132,h:44},
+      {id:'AD-01',x:598,y:60,w:140,h:54},{id:'AD-02',x:598,y:196,w:140,h:54},{id:'AD-03',x:598,y:332,w:140,h:54},
+      {id:'CA-01',x:780,y:60,w:100,ghost:true},{id:'DB-01',x:780,y:196,w:100,ghost:true},{id:'MQ-01',x:780,y:332,w:100,ghost:true}
+    ],
+    frames:[{id:'SVC-01',x:152,y:14,w:610,h:420,label:'TICKET SERVICE · SVC-01',cls:'boundary'}],
+    cols:[['API endpoints',176],['Use cases',384],['Adapters',598]]}
+};
+
+const FEATURES=[
+ {id:'FEAT-001',slug:'feat-001-submit-ticket',name:'Submit a ticket',status:'In progress',priority:'P1',actors:['ACT-01'],
+  touches:['ACT-01','FE-01','GW-01','SVC-04','SVC-01','DB-01','MQ-01','SVC-03','EXT-01'],
+  story:'As a requester, I want to report an issue with a title, description and attachments, so the service desk can fix it.',
+  ac:[[1,'Form checks the title is 5 to 120 characters'],[1,'Ticket is saved with status `new` and a priority'],[0,'Requester gets a confirmation email within 1 minute'],[0,'Ticket appears in the agent queue without a refresh']],
+  inner:{'SVC-01':[
+    ['GW-01','EP-01','Requester submits the form. The gateway has already checked the JWT.'],
+    ['EP-01','UC-01','Validate title length (5 to 120) and attachment size.'],
+    ['UC-01','AD-02','Save the ticket with status new.'],
+    ['AD-02','DB-01','INSERT into tickets, plus an outbox row in the same transaction.'],
+    ['UC-01','AD-03','Emit ticket.created.'],
+    ['AD-03','MQ-01','Publish after commit. Notifications sends the confirmation email.'],
+    [null,null,'POST /tickets returns 201 with the new ticket id.']]}},
+ {id:'FEAT-002',slug:'feat-002-assign-resolve',name:'Assign and resolve',status:'Planned',priority:'P1',actors:['ACT-02'],
+  touches:['ACT-02','FE-02','GW-01','SVC-04','SVC-01','DB-01','CA-01','MQ-01','SVC-03','EXT-01'],
+  story:'As an agent, I want to pick up tickets from my queue, work them and resolve them, so requesters get help in order of urgency.',
+  ac:[[0,'Queue sorts by SLA due time'],[0,'Assigning a ticket notifies the requester'],[0,'Resolving asks for a resolution note']],
+  inner:{'SVC-01':[
+    ['GW-01','EP-03','Agent assigns the ticket to themself.'],
+    ['EP-03','UC-03','Check the agent is in the ticket\'s queue.'],
+    ['UC-03','AD-02','Set the assignee and status open.'],
+    ['AD-02','DB-01','UPDATE tickets.'],
+    ['UC-03','AD-03','Emit ticket.assigned.'],
+    ['AD-03','MQ-01','Notifications tells the requester who has the ticket.'],
+    ['GW-01','EP-04','Later, the agent resolves with a note.'],
+    ['EP-04','UC-04','Require a note of at least 10 characters.'],
+    ['UC-04','AD-02','Set status resolved (same UPDATE as step 4).'],
+    ['UC-04','AD-03','Emit ticket.resolved.']]}},
+ {id:'FEAT-003',slug:'feat-003-sla-breach-alert',name:'SLA breach alert',status:'Planned',priority:'P2',actors:['ACT-02'],
+  touches:['SVC-02','DB-01','MQ-01','SVC-03','EXT-01'],
+  story:'As an agent, I want a warning before a ticket breaches its SLA, so I can act in time.',
+  ac:[[0,'Warning sent at 80% of the target time'],[0,'Breach alert goes to the agent and the queue lead'],[0,'No duplicate alerts for the same ticket']]},
+ {id:'FEAT-004',slug:'feat-004-manage-users',name:'Manage users and roles',status:'Backlog',priority:'P2',actors:['ACT-03'],
+  touches:['ACT-03','FE-03','GW-01','SVC-04','EXT-02'],
+  story:'As an admin, I want to map IdP groups to roles and adjust users, so access stays correct without tickets to IT.',
+  ac:[[0,'Map an IdP group to a role'],[0,'Deactivate a user without deleting history'],[0,'Every change appears in the audit log']]}
+];
+const README={
+  props:[['project','ITSM Platform'],['elements',(NODES.length+INNER.length)+' across 2 views'],['features','4, one in progress'],['views','System overview, Ticket Service inner view']],
+  body:'Internal IT service desk. Requesters raise tickets, agents resolve them against SLA targets, admins configure the desk.\n## Try in this mockup\n- Pick a feature in the tree to light up its path\n- Click any symbol to open its file\n- Double-click **Ticket Service** to go inside it\n- Open **Context** to see what the AI receives'
+};
+const TOAST={
+  color:'Colors are saved in the .canvas view. The .md file keeps only meaning, so restyling never changes the plan.',
+  text:'Adds a free text label to this view. Labels are not elements and are left out of exports.',
+  view:'Each view is its own .canvas file over the same elements. Moving a box there does not move it here.',
+  addView:'New view: pick which elements to show. Nothing is copied; the view points at the same files.',
+  sqlite:'SQLite index. Built from the files on open and kept current by a file watcher. Safe to delete.',
+  select:'Select tool. Click a symbol to open its file, drag to move it.',
+  noInner:'Every service gets an inner view in the full app. This mockup draws the one for Ticket Service.',
+  ref:'Pick an element from another view, such as Tickets DB. It appears here as a reference, not a copy.'
+};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const W=140,H=54;
+const EL={};NODES.concat(INNER).forEach(n=>EL[n.id]=n);
+const FEAT={};FEATURES.forEach(f=>FEAT[f.id]=f);
+const NAME={};NODES.concat(INNER).forEach(n=>NAME[n.name]=n.id);FEATURES.forEach(f=>NAME[f.name]=f.id);
+const nameOf=id=>FEAT[id]?FEAT[id].name:id===GROUP.id?GROUP.name:EL[id].name;
+const relIdx=(f,t)=>EDGES.findIndex(e=>e.f===f&&e.t===t);
+const pathOf=id=>{const n=EL[id];return n.parent?`services/${EL[n.parent].slug}/${n.slug}.md`:`${TYPES[n.type].folder}/${n.slug}.md`;};
+
+/* ---- per-view geometry: spread ports on each side, bezier between them ---- */
+const center=p=>({x:p.x+p.w/2,y:p.y+p.h/2});
+const sidePt=(p,s)=>s==='right'?{x:p.x+p.w,y:p.y+p.h/2}:s==='left'?{x:p.x,y:p.y+p.h/2}:s==='top'?{x:p.x+p.w/2,y:p.y}:{x:p.x+p.w/2,y:p.y+p.h};
+Object.keys(VIEWS).forEach(key=>{
+  const v=VIEWS[key];v.pos={};
+  v.items.forEach(it=>{it.w=it.w||W;it.h=it.h||H;v.pos[it.id]=it;});
+  v.frames.forEach(fr=>{if(fr.cls==='group')v.pos[fr.id]=Object.assign({frame:true},fr);});
+  v.edges=[];EDGES.forEach((e,i)=>{if(v.pos[e.f]&&v.pos[e.t])v.edges.push(i);});
+  const geo={},att={};
+  v.edges.forEach(i=>{
+    const e=EDGES[i],a=v.pos[e.f],b=v.pos[e.t],g={};
+    [g.sf,g.st]=b.frame?['top','bottom']:(center(b).x>center(a).x?['right','left']:['left','right']);
+    geo[i]=g;
+    (att[e.f+'|'+g.sf]=att[e.f+'|'+g.sf]||[]).push({g,end:'f',other:e.t});
+    (att[e.t+'|'+g.st]=att[e.t+'|'+g.st]||[]).push({g,end:'t',other:e.f});
+  });
+  Object.keys(att).forEach(k=>{
+    const [id,side]=k.split('|'),p=v.pos[id],list=att[k];
+    if(p.bar)return;
+    list.sort((x,y)=>center(v.pos[x.other]).y-center(v.pos[y.other]).y);
+    const base=sidePt(p,side),n=list.length,sp=n>1?Math.min(12,(p.h-10)/(n-1)):0;
+    list.forEach((a,j)=>{const off=(side==='left'||side==='right')?(j-(n-1)/2)*sp:0;a.g[a.end==='f'?'p1':'p2']={x:base.x,y:base.y+off};});
+  });
+  v.edges.forEach(i=>{
+    const e=EDGES[i],g=geo[i],a=v.pos[e.f],b=v.pos[e.t];
+    if(a.bar)g.p1={x:sidePt(a,g.sf).x,y:g.p2.y};
+    if(b.bar)g.p2={x:sidePt(b,g.st).x,y:g.p1.y};
+    const vert=g.sf==='top'||g.sf==='bottom';
+    const d=Math.max(10,Math.abs(vert?g.p2.y-g.p1.y:g.p2.x-g.p1.x)*.5);
+    const c=(p,s)=>s==='right'?{x:p.x+d,y:p.y}:s==='left'?{x:p.x-d,y:p.y}:s==='top'?{x:p.x,y:p.y-d}:{x:p.x,y:p.y+d};
+    const c1=c(g.p1,g.sf),c2=c(g.p2,g.st);
+    g.d=`M${g.p1.x},${g.p1.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${g.p2.x},${g.p2.y}`;
+    g.mid={x:(g.p1.x+3*c1.x+3*c2.x+g.p2.x)/8,y:(g.p1.y+3*c1.y+3*c2.y+g.p2.y)/8};
+  });
+  v.geo=geo;
+});
+
+/* ---- state ---- */
+const state={view:'overview',sel:'FEAT-001',tab:'file',scope:'sel',q:'',hidden:new Set(),open:new Set(['actors','features']),ctxText:''};
+let zoom=1,zoomTouched=false;
+const dg=$('#dg');
+
+/* ---- diagram ---- */
+const icoAt=(name,x,y,s,cls)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 16 16" class="${cls||'ico'}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+function nodeSVG(it){
+  const el=EL[it.id],t=TYPES[el.type],x=it.x,y=it.y,w=it.w,h=it.h,pill=el.type==='actor';
+  let s=`<g class="node k-${t.k}${el.type==='external'?' ext':''}${it.ghost?' ghost':''}" data-id="${el.id}" tabindex="0" role="button" aria-label="${esc(el.name+', '+t.label+(it.ghost?', reference':''))}">`+
+    `<rect class="ring" x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}" rx="${pill?31:11}"/><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="${it.bar?8:pill?27:7}"/>`;
+  if(it.bar){
+    const cx=x+w/2;
+    return s+icoAt(el.type,cx-7,y+10,14)+`<text class="nm" text-anchor="middle" transform="translate(${cx+4.5},${y+h/2}) rotate(-90)">${esc(el.name)}</text><text class="id" transform="translate(${cx+3.5},${y+h-10}) rotate(-90)">${el.id}</text></g>`;
+  }
+  const px=pill?14:10;
+  s+=icoAt(el.type,x+px,y+8,12)+`<text class="id" x="${x+px+16}" y="${y+17.5}">${el.id}</text>`;
+  if(el.type==='endpoint')s+=`<text class="mth" x="${x+w-10}" y="${y+17.5}" text-anchor="end">${el.method}</text><text class="pth" x="${x+px}" y="${y+34}">${esc(el.path)}</text>`;
+  else{
+    s+=`<text class="nm" x="${x+px}" y="${y+34}">${esc(el.name)}</text>`;
+    if(el.sub&&h>=50)s+=`<text class="sb" x="${x+px}" y="${y+47}">${esc(el.sub)}</text>`;
+  }
+  if(it.ghost)s+=icoAt('link',x+w-19,y+7,11,'ico gh');
+  else if(VIEWS[el.id])s+=`<title>Double-click to open its inner view</title>`+icoAt('layers',x+w-21,y+7,13,'ico inb');
+  return s+'</g>';
+}
+function buildDiagram(){
+  const v=VIEWS[state.view];
+  const mk=(id,cls)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="${cls}" d="M0,1.2 L9,5 L0,8.8 z"/></marker>`;
+  let s=`<defs>${mk('ah','mk')}${mk('ah-hi','mk-hi')}</defs><rect id="bgHit" x="0" y="0" width="${v.vw}" height="${v.vh}" fill="transparent"/>`;
+  s+=v.frames.map(fr=>`<g class="frame ${fr.cls}" data-frame="${fr.id}"><rect x="${fr.x}" y="${fr.y}" width="${fr.w}" height="${fr.h}" rx="12"/><text x="${fr.x+12}" y="${fr.cls==='boundary'?fr.y+fr.h-12:fr.y+19}">${fr.label}</text></g>`).join('');
+  if(v.cols)s+=v.cols.map(([l,x])=>`<text class="colh" x="${x}" y="35">${l.toUpperCase()}</text>`).join('');
+  s+=v.edges.map(i=>`<g class="edge${EDGES[i].async?' async':''}" data-i="${i}"><path class="ln" d="${v.geo[i].d}" marker-end="url(#ah)"/></g>`).join('');
+  s+=v.items.map(nodeSVG).join('');
+  s+='<g id="labels"></g>';
+  dg.setAttribute('viewBox',`0 0 ${v.vw} ${v.vh}`);
+  dg.innerHTML=s;
+}
+function focusSet(){
+  const s=state.sel,v=VIEWS[state.view];if(!s)return null;
+  const ns=new Set(),es=new Set(),steps=new Map();
+  if(FEAT[s]){
+    const f=FEAT[s],inn=f.inner&&f.inner[state.view];
+    if(state.view==='overview'){f.touches.forEach(x=>ns.add(x));EDGES.forEach((e,i)=>{if(ns.has(e.f)&&ns.has(e.t))es.add(i);});}
+    else if(inn)inn.forEach((st,k)=>{
+      if(!st[0])return;
+      ns.add(st[0]);ns.add(st[1]);
+      const i=relIdx(st[0],st[1]);if(i<0)return;
+      es.add(i);if(!steps.has(i))steps.set(i,[]);steps.get(i).push(k+1);
+    });
+    return{ns,es,steps};
+  }
+  if(v.owner===s)return null;
+  ns.add(s);EDGES.forEach((e,i)=>{if(e.f===s||e.t===s){es.add(i);ns.add(e.f);ns.add(e.t);}});
+  return{ns,es,steps};
+}
+const layerOf=id=>id===GROUP.id?'Frontend':TYPES[EL[id].type].layer;
+const vis=id=>!state.hidden.has(layerOf(id));
+function applyDiagram(){
+  const v=VIEWS[state.view],fs=focusSet();
+  dg.querySelectorAll('.node').forEach(g=>{
+    const id=g.dataset.id;
+    g.setAttribute('display',vis(id)?'inline':'none');
+    g.classList.toggle('dim',!!fs&&!fs.ns.has(id));
+    g.classList.toggle('sel',id===state.sel);
+  });
+  dg.querySelectorAll('.frame').forEach(g=>{
+    const id=g.dataset.frame;
+    g.setAttribute('display',id===GROUP.id&&!vis(id)?'none':'inline');
+    g.classList.toggle('hi',id===state.sel||(!!fs&&fs.ns.has(id)));
+  });
+  let lab='';
+  dg.querySelectorAll('.edge').forEach(g=>{
+    const i=+g.dataset.i,e=EDGES[i],show=vis(e.f)&&vis(e.t),hi=!!fs&&fs.es.has(i);
+    g.setAttribute('display',show?'inline':'none');
+    g.classList.toggle('hi',hi);g.classList.toggle('dim',!!fs&&!hi);
+    g.firstChild.setAttribute('marker-end',hi?'url(#ah-hi)':'url(#ah)');
+    if(show&&hi){
+      const st=fs.steps.get(i),txt=st?st.join(' · '):e.k,m=v.geo[i].mid,lw=st?Math.max(18,txt.length*6.3+8):txt.length*6.3+14;
+      lab+=`<g class="elabel${st?' step':''}"><rect x="${(m.x-lw/2).toFixed(1)}" y="${(m.y-9).toFixed(1)}" width="${lw.toFixed(1)}" height="18" rx="9"/><text x="${m.x.toFixed(1)}" y="${(m.y+3.5).toFixed(1)}" text-anchor="middle">${txt}</text></g>`;
+    }
+  });
+  $('#labels').innerHTML=lab;
+}
+
+/* ---- file tree ---- */
+const tree=$('#tree');
+const FOLDERS=['actors','frontends','features','services','data','infra','external'];
+function filesIn(fd,q){
+  if(fd==='features')return FEATURES.map(f=>({id:f.id,file:f.slug+'.md',name:f.name,k:'feat'}));
+  const list=NODES.filter(n=>TYPES[n.type].folder===fd).map(n=>({id:n.id,file:n.slug+'.md',name:n.name,k:TYPES[n.type].k}));
+  if(fd==='services'&&q)INNER.forEach(n=>list.push({id:n.id,file:'ticket-service/'+n.slug+'.md',name:n.name,k:TYPES[n.type].k}));
+  return list;
+}
+const caret=`<span class="car">${ico('caret',12)}</span>`;
+const folderRow=(fd,open,count,d)=>`<button class="row folder${d?' '+d:''}${open?'':' closed'}" data-folder="${fd}" aria-expanded="${open}" type="button">${caret}<span class="nm">${fd}</span>${count==null?'':`<span class="cnt">${count}</span>`}</button>`;
+const fileRow=(id,file,name,k,d)=>`<button class="row file${d?' '+d:''}${state.sel===id?' on':''}" data-sel="${id}" title="${esc(name)}" type="button"><span class="sw k-${k}"></span><span class="nm">${file}</span></button>`;
+function renderTree(){
+  const a=document.activeElement,fk=a&&a.closest?a.closest('#tree .row'):null;
+  const key=fk?(fk.dataset.folder?'f:'+fk.dataset.folder:fk.dataset.sel!=null?'s:'+fk.dataset.sel:null):null;
+  const q=state.q.trim().toLowerCase();let h='';
+  if(!q)h+=`<button class="row file top${state.sel===null?' on':''}" data-sel="" type="button">${ico('file',12)}<span class="nm">README.md</span></button>`;
+  FOLDERS.forEach(fd=>{
+    let files=filesIn(fd,q);
+    if(q)files=files.filter(x=>x.file.toLowerCase().includes(q)||x.name.toLowerCase().includes(q));
+    if(q&&!files.length)return;
+    const open=!!q||state.open.has(fd);
+    h+=folderRow(fd,open,q?files.length:files.length+(fd==='services'?1:0));
+    if(!open)return;
+    files.forEach(x=>{h+=fileRow(x.id,x.file,x.name,x.k);});
+    if(fd==='services'&&!q){
+      const io=state.open.has('ticket-service');
+      h+=folderRow('ticket-service',io,INNER.length+1,'d2');
+      if(io){
+        const here=state.view==='SVC-01';
+        h+=`<button class="row file d3" data-enter="SVC-01" type="button">${ico('canvas',12)}<span class="nm">inner.canvas</span>${here?'<span class="tag">open</span>':''}</button>`;
+        [['api','endpoint'],['use-cases','usecase'],['adapters','adapter']].forEach(([sub,type])=>{
+          h+=`<div class="row sub d3">${sub}/</div>`;
+          INNER.filter(n=>n.type===type).forEach(n=>{h+=fileRow(n.id,n.slug.split('/')[1]+'.md',n.name,TYPES[type].k,'d4');});
+        });
+      }
+    }
+  });
+  if(!q){
+    const vo=state.open.has('views');h+=folderRow('views',vo,3);
+    if(vo)h+=`<button class="row file muted" data-enter="overview" type="button">${ico('canvas',12)}<span class="nm">system-overview.canvas</span>${state.view==='overview'?'<span class="tag">open</span>':''}</button>`+
+      ['ticket-flow.canvas','infra.canvas'].map(f=>`<button class="row file muted" data-toast="${esc(TOAST.view)}" type="button">${ico('canvas',12)}<span class="nm">${f}</span></button>`).join('');
+    const po=state.open.has('.planner');h+=folderRow('.planner',po,null);
+    if(po)h+=`<button class="row file muted" data-toast="${esc(TOAST.sqlite)}" type="button">${ico('db',12)}<span class="nm">index.sqlite</span></button>`;
+  }
+  tree.innerHTML=h||'<p class="none" style="padding:8px">No files match.</p>';
+  if(key){const el=key[0]==='f'?tree.querySelector(`[data-folder="${key.slice(2)}"]`):tree.querySelector(`[data-sel="${key.slice(2)}"]`);if(el)el.focus();}
+}
+
+/* ---- markdown + file view ---- */
+function inline(s){
+  return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\[\[([^\]]+)\]\]/g,(m,n)=>`<button class="wl" data-name="${n}" type="button">${n}</button>`);
+}
+function md(src){
+  const out=[];let list=null;const close=()=>{if(list){out.push('</ul>');list=null;}};
+  src.split('\n').forEach(l=>{
+    let m;
+    if(!l.trim()){close();return;}
+    if((m=l.match(/^## (.*)/))){close();out.push(`<h4>${inline(m[1])}</h4>`);}
+    else if((m=l.match(/^- \[( |x)\] (.*)/))){if(list!=='c'){close();out.push('<ul class="cl">');list='c';}out.push(`<li class="${m[1]==='x'?'done':''}"><span class="cb" aria-hidden="true"></span><span>${inline(m[2])}</span></li>`);}
+    else if((m=l.match(/^- (.*)/))){if(list!=='u'){close();out.push('<ul>');list='u';}out.push(`<li>${inline(m[1])}</li>`);}
+    else{close();out.push(`<p>${inline(l)}</p>`);}
+  });
+  close();return out.join('');
+}
+const wl=id=>id===GROUP.id?'<span>Frontends</span>':`<button class="wl" data-id="${id}" type="button">${esc(nameOf(id))}</button>`;
+const head=(label,k,ic,title,id)=>`<div class="fh"><span class="chip ${k}">${ico(ic,12)}${label}</span><span class="fid">${id}</span></div><h3 class="ftitle">${esc(title)}</h3>`;
+const propsHTML=ps=>`<dl class="props">${ps.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v&&v.html?v.html:inline(v)}</dd></div>`).join('')}</dl>`;
+const stepTouches=(f,id)=>!!(f.inner&&Object.values(f.inner).some(st=>st.some(s=>s[0]===id||s[1]===id)));
+const featsFor=id=>FEATURES.filter(f=>f.touches.includes(id)||stepTouches(f,id));
+function linksHTML(id){
+  const n=EL[id],out=EDGES.filter(e=>e.f===id),inc=EDGES.filter(e=>e.t===id),feats=featsFor(id);
+  let h='<div class="links">';
+  if(n.parent)h+=`<h5>Part of</h5><div>${wl(n.parent)} <span class="k">inner view</span></div>`;
+  if(out.length)h+=`<h5>Outgoing</h5><ul>${out.map(e=>`<li><span class="k">${e.k} →</span> ${wl(e.t)}</li>`).join('')}</ul>`;
+  if(inc.length)h+=`<h5>Backlinks</h5><ul>${inc.map(e=>`<li>${wl(e.f)} <span class="k">→ ${e.k}</span></li>`).join('')}</ul>`;
+  h+='<h5>Used by features</h5>'+(feats.length?`<div class="fchips">${feats.map(f=>`<button class="fchip" data-feat="${f.id}" type="button"><b>${f.id}</b>${esc(f.name)}</button>`).join('')}</div>`:'<p class="none">No feature uses this yet. The plan linter would flag it.</p>');
+  return h+'</div>';
+}
+function innerCard(id){
+  const kids=INNER.filter(n=>n.parent===id),c=t=>kids.filter(n=>n.type===t).length,here=state.view===id;
+  return `<div class="links"><h5>Inner view</h5><p class="none">${c('endpoint')} endpoints · ${c('usecase')} use cases · ${c('adapter')} adapters, plus references to the data it uses.</p>`+
+    (here?`<button class="btn-in" data-enter="overview" type="button">${ico('up',13)}Back to System overview</button>`:`<button class="btn-in" data-enter="${id}" type="button">${ico('layers',13)}Open inner view</button>`)+'</div>';
+}
+function stepsHTML(f){
+  const inn=f.inner&&f.inner['SVC-01'];
+  let h='<div class="links"><h5>Inside Ticket Service</h5>';
+  if(!inn)return h+'<p class="none">This feature does not pass through Ticket Service.</p></div>';
+  h+='<ol class="steps">'+inn.map((st,k)=>`<li><span class="n">${k+1}</span><span>${esc(st[2])}${st[0]?`<span class="ft">${esc(nameOf(st[0]))} → ${esc(nameOf(st[1]))}</span>`:''}</span></li>`).join('')+'</ol>';
+  if(state.view!=='SVC-01')h+=`<button class="btn-in" data-enter="SVC-01" type="button">${ico('layers',13)}Show it inside Ticket Service</button>`;
+  return h+'</div>';
+}
+function fileView(){
+  const s=state.sel;
+  if(!s)return head('Project','k-gate','file','ITSM Platform','planner.json')+propsHTML(README.props)+`<div class="md">${md(README.body)}</div>`;
+  if(FEAT[s]){
+    const f=FEAT[s];
+    const ps=[['status',{html:`<span class="st st-${f.status.split(' ').pop().toLowerCase()}">${f.status}</span>`}],['priority',f.priority],['actors',f.actors.map(a=>`[[${nameOf(a)}]]`).join(', ')],['touches',f.touches.length+' system elements']];
+    const body='## User story\n'+f.story+'\n## Acceptance criteria\n'+f.ac.map(([d,t])=>`- [${d?'x':' '}] ${t}`).join('\n');
+    const inside=state.view!=='overview';
+    return head('Feature','k-feat','feature',f.name,f.id)+propsHTML(ps)+(inside?stepsHTML(f):'')+`<div class="md">${md(body)}</div>`+(inside?'':stepsHTML(f))+
+      `<div class="links"><h5>Touches in System overview</h5><div class="fchips">${f.touches.map(wl).join('')}</div></div>`;
+  }
+  const n=EL[s],t=TYPES[n.type];
+  return head(t.label,'k-'+t.k,n.type,n.name,n.id)+propsHTML(n.props)+`<div class="md">${md(n.body)}</div>`+(VIEWS[n.id]?innerCard(n.id):'')+linksHTML(n.id);
+}
+
+/* ---- context generator ---- */
+const plain=v=>String(v).replace(/\[\[([^\]]+)\]\]/g,'$1');
+const mmId=id=>id.replace('-','');
+function mmNode(n){const L=JSON.stringify(n.name);switch(n.type){case'actor':return`([${L}])`;case'database':case'cache':return`[(${L})]`;case'queue':case'adapter':return`[[${L}]]`;case'gateway':return`{{${L}}}`;case'cdn':return`((${L}))`;case'external':return`>${L}]`;case'endpoint':return`[/${L}/]`;default:return`[${L}]`;}}
+function rulesOf(n){const out=[];let on=false;n.body.split('\n').forEach(l=>{if(l.startsWith('## '))on=l.slice(3).trim()==='Rules';else if(on&&l.startsWith('- '))out.push(l.slice(2));});return out;}
+function buildContext(sel){
+  let ids=[],feat=null,title,inn=null;
+  if(!sel){NODES.concat(INNER).forEach(n=>ids.push(n.id));title='Whole system, ITSM Platform';}
+  else if(FEAT[sel]){
+    feat=FEAT[sel];ids=feat.touches.slice();title=`${feat.id} ${feat.name}`;
+    inn=feat.inner&&feat.inner['SVC-01'];if(inn)inn.forEach(st=>{if(st[0])ids.push(st[0],st[1]);});
+  }else{
+    const nb=new Set([sel]);EDGES.forEach(e=>{if(e.f===sel||e.t===sel){nb.add(e.f);nb.add(e.t);}});
+    nb.forEach(x=>{if(x===GROUP.id)ids.push(...GROUP.members);else ids.push(x);});
+    if(VIEWS[sel])INNER.filter(n=>n.parent===sel).forEach(n=>ids.push(n.id));
+    title=`${sel} ${nameOf(sel)} and its connections`;
+  }
+  const set=new Set(ids),inSet=id=>id===GROUP.id?GROUP.members.some(m=>set.has(m)):set.has(id);
+  const els=NODES.concat(INNER).filter(n=>set.has(n.id)),rels=EDGES.filter(e=>inSet(e.f)&&inSet(e.t));
+  const sys=els.filter(n=>!n.parent),inner=els.filter(n=>n.parent);
+  const rn=id=>id===GROUP.id?'Frontends ('+GROUP.members.filter(m=>set.has(m)).map(nameOf).join(', ')+')':nameOf(id);
+  const L=[`# Build context: ${title}`,`> Project: ITSM Platform · generated 2026-09-27 · ${els.length} elements · ${rels.length} relations`];
+  if(sel&&EL[sel]&&EL[sel].parent)L.push(`> Part of: ${nameOf(EL[sel].parent)} (${EL[sel].parent}), inner view`);
+  L.push('');
+  if(feat)L.push('## Feature',`**Status:** ${feat.status} · **Priority:** ${feat.priority} · **Actors:** ${feat.actors.map(nameOf).join(', ')}`,'','### User story',feat.story,'','### Acceptance criteria',...feat.ac.map(([d,t])=>`- [${d?'x':' '}] ${t}`),'');
+  if(inn)L.push('## Inside Ticket Service (SVC-01)',...inn.map((st,k)=>`${k+1}. ${st[0]?`${nameOf(st[0])} → ${nameOf(st[1])}: `:''}${st[2]}`),'');
+  if(!sel)L.push('## Features','| ID | Feature | Status | Priority |','|---|---|---|---|',...FEATURES.map(f=>`| ${f.id} | ${f.name} | ${f.status} | ${f.priority} |`),'');
+  L.push('## Elements','| ID | Name | Type | Key facts |','|---|---|---|---|');
+  els.forEach(n=>L.push(`| ${n.id} | ${n.name} | ${TYPES[n.type].label.toLowerCase()}${n.parent?' (in '+n.parent+')':''} | ${(n.type==='endpoint'?n.props.slice(2,4):n.props.slice(0,2)).map(([k,v])=>k+': '+plain(v)).join('; ')} |`));
+  L.push('','## Relations');
+  rels.forEach(e=>L.push(`- ${rn(e.f)} **${KIND[e.k]||e.k}** ${rn(e.t)}${e.note?` (${e.note})`:''}${e.async?', async':''}`));
+  L.push('','## Diagram','```mermaid','flowchart LR');
+  sys.forEach(n=>L.push(`  ${mmId(n.id)}${mmNode(n)}`));
+  if(inner.length){L.push('  subgraph SVC01in["Inside Ticket Service"]');inner.forEach(n=>L.push(`    ${mmId(n.id)}${mmNode(n)}`));L.push('  end');}
+  rels.forEach(e=>{const to=e.t===GROUP.id?GROUP.members.filter(m=>set.has(m)).map(mmId).join(' & '):mmId(e.t);L.push(`  ${mmId(e.f)} ${e.async?'-.->':'-->'}|${e.k}| ${to}`);});
+  L.push('```');
+  const rules=[];els.forEach(n=>rulesOf(n).forEach(r=>rules.push(`- ${r} (${n.id})`)));
+  if(rules.length)L.push('','## Rules to respect',...rules);
+  if(feat){const open=feat.ac.filter(a=>!a[0]);if(open.length)L.push('','## Still to build',...open.map(a=>'- '+a[1]));}
+  return L.join('\n');
+}
+function hl(t){
+  let fence=false;
+  return t.split('\n').map(l=>{
+    const e=esc(l);
+    if(l.startsWith('```')){fence=!fence;return`<span class="h-f">${e}</span>`;}
+    if(fence)return`<span class="h-m">${e}</span>`;
+    if(l.startsWith('#'))return`<span class="h-h">${e}</span>`;
+    if(l.startsWith('>'))return`<span class="h-q">${e}</span>`;
+    if(l.startsWith('|'))return`<span class="h-t">${e}</span>`;
+    return e.replace(/\*\*([^*]+)\*\*/g,'<b>**$1**</b>');
+  }).join('\n');
+}
+function ctxView(){
+  const txt=buildContext(state.scope==='all'?null:state.sel);state.ctxText=txt;
+  return `<div class="ctx-bar"><div class="seg" role="group" aria-label="Scope"><button data-scope="sel" class="${state.scope==='sel'?'on':''}" type="button">Selection</button><button data-scope="all" class="${state.scope==='all'?'on':''}" type="button">Whole system</button></div><span class="tok">≈ ${Math.round(txt.length/4).toLocaleString('en-US')} tokens</span><button class="copy" id="copyCtx" type="button">Copy</button></div><pre class="ctx" id="ctxPre">${hl(txt)}</pre>`;
+}
+function renderRight(){
+  const s=state.sel;
+  $('#rpath').textContent=state.tab==='ctx'?`exports/context-${state.scope==='all'||!s?'system':s.toLowerCase()}.md`:!s?'README.md':FEAT[s]?`features/${FEAT[s].slug}.md`:pathOf(s);
+  document.querySelectorAll('.rtab').forEach(b=>{const on=b.dataset.tab===state.tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  const rb=$('#rbody');rb.innerHTML=state.tab==='ctx'?ctxView():fileView();rb.scrollTop=0;
+}
+
+/* ---- chrome that changes with the view ---- */
+const TOOLS={
+  overview:[['actor','Actor','actor'],['frontend','Frontend','front'],['service','Service','svc'],['gateway','API gateway','gate'],['database','Database','data'],['cache','Cache','data'],['queue','Queue or event bus','queue'],['cdn','CDN','infra'],['external','External system','ext'],['feature','Feature','feat']],
+  inner:[['endpoint','Endpoint','gate','api'],['usecase','Use case','svc','use-cases'],['adapter','Adapter','svc','adapters']]
+};
+function renderChrome(){
+  const v=VIEWS[state.view],inner=state.view!=='overview';
+  const tools=inner?TOOLS.inner:TOOLS.overview;
+  $('#toolbar').innerHTML=`<button class="tb on" type="button" title="Select" aria-label="Select" data-toast="${esc(TOAST.select)}">${ico('select')}</button><span class="tsep"></span>`+
+    tools.map(([ic,label,k,sub])=>{const where=inner?`services/ticket-service/${sub}/untitled-${ic}.md`:`${TYPES[ic].folder}/untitled-${ic}.md`;return`<button class="tb sym k-${k}" type="button" title="${label}" aria-label="Add ${label}" data-toast="${esc(`New ${label}: drops on the canvas and creates ${where} from the ${label} template.`)}">${ico(ic)}</button>`;}).join('')+
+    (inner?`<button class="tb sym k-ext" type="button" title="Reference an existing element" aria-label="Reference an existing element" data-toast="${esc(TOAST.ref)}">${ico('link')}</button>`:'')+
+    `<span class="tsep"></span><button class="tb" type="button" title="Text" aria-label="Text" data-toast="${esc(TOAST.text)}">${ico('text')}</button>`+
+    ['svc','data','actor'].map(k=>`<button class="swb k-${k}" type="button" aria-label="Fill color" data-toast="${esc(TOAST.color)}"><i></i></button>`).join('')+
+    `<span class="tb-hint">${inner?'Double-click a dashed reference to jump to its home view':'Double-click Ticket Service to go inside it'}</span>`;
+  $('#crumbs').innerHTML=inner?`<button type="button" data-enter="overview">${ico('up',12)}System overview</button><span aria-hidden="true">›</span><b>${v.title}</b><span class="lvl">${v.level}</span>`:`<b>${v.title}</b><span class="lvl">${v.level}</span>`;
+  $('#vtabs').innerHTML=`<button class="vt${inner?'':' on'}" type="button" data-enter="overview">System overview</button><button class="vt" type="button" data-toast="${esc(TOAST.view)}">Ticket flow</button><button class="vt" type="button" data-toast="${esc(TOAST.view)}">Infra</button>`+
+    (inner?`<button class="vt on" type="button" data-enter="${state.view}">${v.title} · inner</button>`:'')+`<button class="vt" type="button" aria-label="New view" data-toast="${esc(TOAST.addView)}">+</button>`;
+  $('#tpath').textContent=v.file;
+}
+function render(){applyDiagram();renderTree();renderRight();}
+function setView(key){
+  if(!VIEWS[key]||state.view===key)return false;
+  state.view=key;
+  if(key!=='overview'){state.open.add('services');state.open.add('ticket-service');}
+  buildDiagram();renderChrome();zoomTouched=false;zoom=fitZoom();applyZoom();$('#vp').scrollTo(0,0);
+  return true;
+}
+function enter(key){
+  if(setView(key)){
+    const s=state.sel,v=VIEWS[key];
+    if(s&&!FEAT[s]&&!v.pos[s]&&v.owner!==s)state.sel=key==='overview'?(EL[s].parent||s):v.owner;
+  }
+  render();
+}
+function select(id){
+  state.sel=id||null;
+  if(id&&!FEAT[id]){
+    const v=VIEWS[state.view];
+    if(!v.pos[id]&&v.owner!==id)setView(EL[id].parent||'overview');
+    state.open.add(EL[id].parent?'services':TYPES[EL[id].type].folder);
+    if(EL[id].parent)state.open.add('ticket-service');
+  }else if(id)state.open.add('features');
+  render();
+}
+
+/* ---- toast, zoom ---- */
+let tt;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},3800);}
+function fitZoom(){const v=VIEWS[state.view],vp=$('#vp');return Math.max(.78,Math.min(1.15,(vp.clientWidth-20)/v.vw,(vp.clientHeight-16)/v.vh));}
+function applyZoom(){const v=VIEWS[state.view];dg.setAttribute('width',Math.round(v.vw*zoom));dg.setAttribute('height',Math.round(v.vh*zoom));$('#zPct').textContent=Math.round(zoom*100)+'%';}
+
+/* ---- static chrome ---- */
+$('#btnGen').innerHTML=ico('file',14)+'Generate context';
+$('#searchIco').innerHTML=ico('search',13);
+$('#tstat').textContent=`Saved · ${NODES.length+INNER.length+FEATURES.length+1} files · index current`;
+const LAYERS=[['Actors','actor'],['Frontend','front'],['Backend','svc'],['Data','data'],['Infra','infra']];
+$('#layers').innerHTML=LAYERS.map(([l,k])=>`<label class="lchip k-${k}"><input type="checkbox" checked data-layer="${l}"><span class="dot"></span>${l}</label>`).join('');
+
+/* ---- symbol table and relation chips below the mockup ---- */
+const TROWS=[['actor','Actor','actor','actors/','role, enters via, auth, permissions, goals'],['frontend','Frontend','front','frontends/','platform, framework, auth, screens, served from'],['feature','Feature','feat','features/','status, priority, actors, touches, user story, acceptance criteria, steps inside each service'],['frontend','Screen (drill-down)','front','frontends/‹app›/screens/','route, components, states, actions'],['gateway','API gateway / BFF','gate','services/','routes, auth check, rate limits'],['service','Service','svc','services/','language, owns data, publishes, consumes, scaling, inner view'],['endpoint','Endpoint (drill-down)','gate','services/‹svc›/api/','method, path, auth, request, response, errors, handled by'],['usecase','Use case (drill-down)','svc','services/‹svc›/use-cases/','input, checks, writes, emits, steps, rules'],['adapter','Adapter (drill-down)','svc','services/‹svc›/adapters/','talks to, pattern, entities it maps, error handling'],['database','Database','data','data/','engine, owner, entities, backups'],['cache','Cache','data','data/','engine, keys, TTL, invalidation'],['queue','Queue / event bus','queue','data/','engine, topics, message schemas, delivery'],['cdn','CDN / storage','infra','infra/','provider, what it serves, cache rules'],['external','External system','ext','external/','provider, contract, limits, failure plan'],['note','Decision (ADR)','gate','decisions/','context, decision, consequences'],['note','Note','ext','any view','free text, left out of exports']];
+$('#typeRows').innerHTML=TROWS.map(([ic,n,k,fd,fields])=>`<tr><td><span class="sym k-${k}">${ico(ic)}${n}</span></td><td class="fold">${fd}</td><td class="mut">${fields}</td></tr>`).join('');
+const RELS=[['uses'],['calls'],['routes'],['verifies'],['reads'],['writes'],['caches'],['serves'],['sends'],['federates'],['contains'],['emits'],['publishes',1],['subscribes',1],['delivers',1]];
+$('#relChips').innerHTML=RELS.map(([r,a])=>`<span class="rel"><svg width="22" height="8" aria-hidden="true"><path d="M1 4h20" stroke="currentColor" stroke-width="1.6"${a?' stroke-dasharray="4 3"':''}/></svg>${r}</span>`).join('');
+
+/* ---- events ---- */
+document.addEventListener('click',ev=>{
+  const t=ev.target;if(!(t instanceof Element))return;
+  const row=t.closest('#tree [data-sel]');if(row){select(row.dataset.sel);return;}
+  const fd=t.closest('[data-folder]');if(fd){const f=fd.dataset.folder;state.open.has(f)?state.open.delete(f):state.open.add(f);renderTree();return;}
+  const en=t.closest('[data-enter]');if(en){enter(en.dataset.enter);return;}
+  const w=t.closest('.wl');if(w){const id=w.dataset.id||NAME[w.dataset.name];if(id)select(id);return;}
+  const fc=t.closest('[data-feat]');if(fc){select(fc.dataset.feat);return;}
+  const rt=t.closest('[data-tab]');if(rt){state.tab=rt.dataset.tab;renderRight();return;}
+  const sc=t.closest('[data-scope]');if(sc){state.scope=sc.dataset.scope;renderRight();return;}
+  const cp=t.closest('#copyCtx');if(cp){copyCtx(cp);return;}
+  if(t.closest('#btnGen')){state.tab='ctx';renderRight();return;}
+  const ts=t.closest('[data-toast]');if(ts){toast(ts.dataset.toast);return;}
+});
+function copyCtx(btn){
+  const done=()=>{btn.textContent='Copied';setTimeout(()=>{btn.textContent='Copy'},1600);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents($('#ctxPre'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected, press Ctrl+C';};
+  try{navigator.clipboard.writeText(state.ctxText).then(done,fallback);}catch(e){fallback();}
+}
+dg.addEventListener('click',ev=>{const g=ev.target.closest('.node');if(g){select(g.dataset.id);return;}if(ev.target.id==='bgHit')select(state.view==='overview'?null:VIEWS[state.view].owner);});
+dg.addEventListener('dblclick',ev=>{
+  const g=ev.target.closest('.node');if(!g)return;
+  const id=g.dataset.id,it=VIEWS[state.view].pos[id];
+  state.tab='file';
+  if(it&&it.ghost){state.sel=id;enter('overview');return;}
+  if(VIEWS[id]){state.sel=id;enter(id);return;}
+  if(EL[id].type==='service')toast(TOAST.noInner);
+  select(id);
+});
+dg.addEventListener('keydown',ev=>{const g=ev.target.closest('.node');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(g.dataset.id);}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&state.view!=='overview'&&!(ev.target instanceof HTMLInputElement))enter('overview');});
+$('#layers').addEventListener('change',ev=>{const l=ev.target.dataset.layer;ev.target.checked?state.hidden.delete(l):state.hidden.add(l);ev.target.closest('.lchip').classList.toggle('off',!ev.target.checked);applyDiagram();});
+$('#q').addEventListener('input',ev=>{state.q=ev.target.value;renderTree();});
+$('#zIn').addEventListener('click',()=>{zoomTouched=true;zoom=Math.min(1.6,+(zoom+.1).toFixed(2));applyZoom();});
+$('#zOut').addEventListener('click',()=>{zoomTouched=true;zoom=Math.max(.5,+(zoom-.1).toFixed(2));applyZoom();});
+$('#zFit').addEventListener('click',()=>{zoomTouched=false;zoom=fitZoom();applyZoom();});
+window.addEventListener('resize',()=>{if(!zoomTouched){zoom=fitZoom();applyZoom();}});
+
+buildDiagram();renderChrome();render();zoom=fitZoom();applyZoom();
+})();
+</script>
+
+</body>
+</html>

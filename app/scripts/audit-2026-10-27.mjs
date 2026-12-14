@@ -1,0 +1,83 @@
+// Regression checks for the corrected audit findings; only synthetic data is used.
+// Run from app: node scripts/audit-2026-10-27.mjs
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+import { fileURLToPath } from 'node:url';
+import '@tiptap/markdown'; // Initialize the DOM-optional editor packages before installing browser stubs.
+const memory = new Map();
+globalThis.localStorage = { getItem: k => memory.get(k) ?? null, setItem: (k,v) => memory.set(k,v), removeItem: k => memory.delete(k) };
+globalThis.window = { addEventListener() {} };
+globalThis.document = { addEventListener() {} };
+const server = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, watch: null, ws: false }, appType: 'custom' });
+const results = [];
+try {
+  const fs = await server.ssrLoadModule('/src/storage/folder.ts');
+  const { projectFiles, readPlanFiles } = await server.ssrLoadModule('/src/model/files.ts');
+  const { planImport } = await server.ssrLoadModule('/src/model/importPlan.ts');
+  const { validateBundle } = await server.ssrLoadModule('/src/model/aiExchange.ts');
+  const { zipFolder, unzipPlan, unzipRecovery } = await server.ssrLoadModule('/src/components/ai/zip.ts');
+  const { slugify, uniqueSlug, portableSlug } = await server.ssrLoadModule('/src/model/paths.ts');
+  const { lazyStorage, useRecoveryQuarantine, discardQuarantinedRecovery } = await server.ssrLoadModule('/src/storage/windowState.ts');
+  const { validateWindowSnapshot, validRecoveryProject } = await server.ssrLoadModule('/src/storage/recoveryValidation.ts');
+  const { sourceEditingReason } = await server.ssrLoadModule('/src/components/markdown/documentFormat.ts');
+  const { sampleProject } = await server.ssrLoadModule('/src/model/sample.ts');
+  assert.ok(validRecoveryProject(sampleProject));
+  assert.ok(validateWindowSnapshot({ version: 1, state: { project: sampleProject } }));
+  const file = text => ({ kind: 'file', getFile: async () => ({ size: Buffer.byteLength(text), lastModified: 1, text: async () => text }) });
+  const dir = (name, entries) => ({ name, kind: 'directory', async *entries() { yield* Object.entries(entries); }, async getFileHandle(n) { if (!entries[n] || entries[n].kind !== 'file') throw Error('Not found'); return entries[n]; } });
+  const oversized = 'x'.repeat(4_000_000);
+  const largeDir = dir('test', { 'large.md': file(oversized) });
+  await assert.rejects(fs.readFolder(largeDir), /large.md.*4 MB/);
+  await assert.rejects(fs.readText(largeDir, 'large.md'), /large.md.*4 MB/);
+  await assert.rejects(fs.folderStamps(largeDir), /large.md.*4 MB/);
+  results.push('A01 passed: all readers reject oversized files explicitly.');
+  const root = dir('code', { first_planner: dir('first_planner', { 'planner.json': file('{}') }), second_planner: dir('second_planner', { 'planner.json': file('{}') }) });
+  await assert.rejects(fs.planFolderIn(root), /More than one project/);
+  results.push('A02 passed: ambiguous project roots require a choice.');
+  const source = '# Heading\n\nVisible text.\n\n<!-- keep this important comment -->\n';
+  assert.ok(sourceEditingReason(source));
+  assert.ok(sourceEditingReason('A[^1]\n\n[^1]: Note'));
+  assert.equal(sourceEditingReason('# Plain\n\nText **bold**'), null);
+  assert.equal(sourceEditingReason('```html\n<!-- code sample -->\n```'), null);
+  results.push('A03 passed: unsupported constructs use source editing.');
+  memory.set('audit', JSON.stringify({ version: 1, state: { project: { name: 'Broken', views: 'not-an-array' } } }));
+  const raw = memory.get('audit');
+  const storage = lazyStorage(validateWindowSnapshot);
+  assert.equal(storage.getItem('audit'), null);
+  storage.setItem('audit', { version: 1, state: { project: sampleProject } });
+  assert.equal(memory.get('audit'), raw);
+  assert.equal(useRecoveryQuarantine.getState().raw, raw);
+  assert.equal(lazyStorage(validateWindowSnapshot).getItem('audit'), null);
+  discardQuarantinedRecovery();
+  for (const mutate of [p => p.elements[0].props = [null], p => p.views[0].frames = 'bad', p => p.features[0].steps = null, p => p.elements[0].parent = p.elements[0].id]) {
+    const p = structuredClone(sampleProject); mutate(p); assert.equal(validRecoveryProject(p), false);
+  }
+  assert.equal(validateWindowSnapshot({ version: 1, state: { project: sampleProject, loadProject: 'broken' } }), false);
+  results.push('A04 passed: malformed recovery is quarantined and cannot be overwritten.');
+  for (const name of ['CON','AUX','NUL','COM1','LPT9']) assert.ok(!/^(con|aux|nul|com1|lpt9)$/i.test(slugify(name)));
+  assert.ok(slugify('a'.repeat(1000)).length <= 80);
+  const long = slugify('a'.repeat(1000));
+  const second = uniqueSlug(long, new Set([long]));
+  assert.notEqual(portableSlug(second), long);
+  assert.ok(second.length <= 80);
+  results.push('A05 passed: generated names are portable and bounded.');
+  const blank = { name: 'Audit', elements: [], relations: [], features: [], views: [] };
+  const files = { 'planner.json': JSON.stringify({ format: 'nex6one-planner', version: 2, name: 'Audit' }), 'features/a/Foo.md': '---\nid: F-01\ntype: feature\nname: First\n---\n', 'features/b/foo.md': '---\nid: F-02\ntype: feature\nname: Second\n---\n' };
+  validateBundle(files);
+  const read = readPlanFiles(files, null);
+  const imported = planImport(blank, read, { mode: 'replace', deleteMissing: true });
+  const paths = Object.keys(projectFiles(imported.project, '')).filter(p => p.startsWith('features/'));
+  assert.equal(imported.review.blocked, false);
+  assert.equal(paths.length, 2);
+  assert.equal(new Set(paths.map(p => p.toLowerCase())).size, 2);
+  assert.equal(readPlanFiles(projectFiles(imported.project, ''), null).features.length, 2);
+  results.push('A06 passed: colliding basenames survive a file round trip.');
+  const backup = zipFolder('recovery', { 'planner.json': files['planner.json'], ...Object.fromEntries(Array.from({ length: 1501 }, (_, i) => [`notes/${i}.md`, 'Small note'])) });
+  assert.throws(() => unzipPlan(backup), /1500 files/);
+  assert.equal(Object.keys(unzipRecovery(backup)).length, 1502);
+  const originalNote = '\uFEFF# Keep\r\n\r\n<!-- hidden -->\r\n';
+  assert.equal(unzipRecovery(zipFolder('recovery', { 'planner.json': '{}', 'docs/note.md': originalNote }))['docs/note.md'], originalNote);
+  assert.throws(() => unzipRecovery(zipFolder('recovery', { 'planner.json': '{}', '../escape.md': 'bad' })), /Invalid file path/);
+  results.push('A07 passed: explicit recovery restores more than 1500 files; AI limits remain enforced.');
+  console.log(results.join('\n'));
+} finally { await server.close(); }

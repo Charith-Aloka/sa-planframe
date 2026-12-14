@@ -1,0 +1,13 @@
+[package]
+name = "planner-cli"
+description = "Command-line tool and MCP server for SA Planframe projects"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "planner"
+path = "src/main.rs"
+
+[dependencies]
+planner-core = { path = "../core" }
+serde_json = "1"

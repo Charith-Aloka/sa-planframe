@@ -1,0 +1,127 @@
+// Isolated Edge + CDP smoke tests. No saved user browser profile is opened.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
+import { unzipSync, strFromU8 } from 'fflate';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createServer } from 'vite';
+
+const root = resolve(import.meta.dirname, '..');
+const profile = await mkdtemp(join(tmpdir(), 'planner-browser-test-'));
+const server = await createServer({ root, server: { port: 0, host: '127.0.0.1' } });
+await server.listen();
+const appUrl = `http://127.0.0.1:${server.httpServer.address().port}/`;
+const edge = join(process.env['ProgramFiles(x86)'], 'Microsoft/Edge/Application/msedge.exe');
+const child = spawn(edge, ['--headless=new', '--disable-extensions', '--disable-sync', '--remote-debugging-port=9337', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { windowsHide: true, stdio: 'ignore' });
+let socket;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+try {
+  let pages;
+  for (let n = 0; n < 100; n++) { try { pages = await fetch('http://127.0.0.1:9337/json').then(r => r.json()); if (pages.length) break; } catch {} await sleep(100); }
+  assert.ok(pages?.length, 'Edge debugging endpoint');
+  socket = new WebSocket(pages.find(p => p.type === 'page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject) => { socket.onopen = resolve; socket.onerror = reject; });
+  let id = 0; const pending = new Map(); const errors = [];
+  socket.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { const cb = pending.get(m.id); pending.delete(m.id); if (m.error) cb?.reject(m.error); else cb?.resolve(m.result); } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text + ': ' + m.params.exceptionDetails.exception?.description); };
+  const send = (method,params = {}) => new Promise((resolve,reject) => { const next = ++id; const timer=setTimeout(()=>{pending.delete(next);reject(Error(`Timed out: ${method}`));},20000); pending.set(next,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}}); socket.send(JSON.stringify({id:next,method,params})); });
+  const evaluate = async expression => { let r; try { r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true}); } catch(e) { throw Error(`${e.message}: ${expression.slice(0,180)}`); } if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
+  const waitFor = async (expression, label) => { for(let n=0;n<100;n++){ if(await evaluate(expression))return; await sleep(100); } assert.fail(label); };
+  const evidence = resolve(root,'../.tmp-test-results/browser'); await mkdir(evidence,{recursive:true});
+  await send('Runtime.enable'); await send('Page.enable');
+  await send('Page.navigate',{url:appUrl});
+  for (let n=0;n<100;n++) { if (await evaluate('!!document.querySelector(".app")')) break; await sleep(200); }
+  assert.equal(await evaluate('!!document.querySelector(".app")'),true);
+  assert.equal(await evaluate('document.title'), 'SA Planframe');
+  assert.equal(await evaluate('document.querySelector(".brand").textContent.trim()'), 'SA Planframe');
+  await evaluate(`(async () => { window.auditStore = (await import('/src/store/useStore.ts')).useStore; window.auditStorage = await import('/src/storage/projects.ts'); })()`);
+  const beforeSettings = await evaluate('JSON.stringify(auditStore.getState().project)');
+  await evaluate('document.querySelector("button[aria-label=Settings]").click()');
+  await waitFor('!!document.querySelector(".settings-page")','gear opens settings page');
+  assert.equal(await evaluate('document.querySelector(".settings-header h1").textContent'),'Settings');
+  await evaluate('document.querySelector("input[name=settings-theme][value=dark]").click()');
+  await waitFor('document.documentElement.dataset.theme === "dark"','dark theme applies immediately');
+  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await writeFile(join(evidence,'settings-dark.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  await evaluate('document.querySelector("input[name=settings-theme][value=light]").click()');
+  await waitFor('document.documentElement.dataset.theme === "light"','light theme applies immediately');
+  await writeFile(join(evidence,'settings-light.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  const category = async label => { await evaluate(`Array.from(document.querySelectorAll('.settings-navigation nav button')).find(b=>b.textContent===${JSON.stringify(label)}).click()`); await sleep(100); };
+  await category('About');
+  assert.equal(await evaluate('document.querySelector(".settings-about h3").textContent'), 'SA Planframe');
+  await category('Canvas & workspace');
+  const beforeSnap=await evaluate('auditStore.getState().snap');
+  await evaluate('document.querySelector(".setting-toggle").click()');
+  assert.equal(await evaluate('auditStore.getState().snap'),!beforeSnap,'canvas preference changes through the control');
+  await evaluate('const range=document.querySelector(".settings-range input");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(range,"310");range.dispatchEvent(new Event("input",{bubbles:true}));range.dispatchEvent(new Event("change",{bubbles:true}));');
+  assert.equal(await evaluate('auditStore.getState().leftWidth'),310,'panel width control updates the layout preference');
+  await category('AI features');
+  await evaluate('document.querySelector(".setting-toggle").click()');
+  assert.equal(await evaluate('!!document.querySelector(".activity-bar button[aria-label=AI]")'),false,'AI toggle hides activity');
+  await evaluate('document.querySelector(".setting-toggle").click()');
+  assert.equal(await evaluate('!!document.querySelector(".activity-bar button[aria-label=AI]")'),true,'AI toggle restores activity');
+  assert.equal(await evaluate('JSON.stringify(auditStore.getState().project)'),beforeSettings,'preferences preserve the project');
+  await evaluate('const search=document.querySelector(".settings-search input");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(search,"backup");search.dispatchEvent(new Event("input",{bubbles:true}));');
+  assert.equal(await evaluate('document.querySelector(".settings-section h2").textContent'),'Storage & recovery','search finds backup settings');
+  await category('Appearance');
+  await send('Emulation.setDeviceMetricsOverride',{width:480,height:850,deviceScaleFactor:1,mobile:false});
+  await sleep(150);
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'),true,'settings fit a narrow window');
+  assert.equal(await evaluate('document.querySelector(".settings-page").scrollWidth <= document.querySelector(".settings-page").clientWidth'),true,'settings content has no horizontal overflow');
+  await writeFile(join(evidence,'settings-narrow.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await evaluate('document.activeElement?.blur();auditStore.getState().setActivity("explorer")');
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:',',code:'Comma',modifiers:2,windowsVirtualKeyCode:188});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:',',code:'Comma',modifiers:2,windowsVirtualKeyCode:188});
+  await waitFor('!!document.querySelector(".settings-page")','Ctrl+, opens settings');
+  const chosenPreferences = await evaluate('({theme:auditStore.getState().theme,snap:auditStore.getState().snap,leftWidth:auditStore.getState().leftWidth})');
+  await sleep(500);await send('Page.reload');
+  await waitFor('!!document.querySelector(".settings-page")','settings activity survives reload');
+  await evaluate(`(async()=>{window.auditStore=(await import('/src/store/useStore.ts')).useStore;window.auditStorage=await import('/src/storage/projects.ts');})()`);
+  assert.deepEqual(await evaluate('({theme:auditStore.getState().theme,snap:auditStore.getState().snap,leftWidth:auditStore.getState().leftWidth})'),chosenPreferences,'preferences survive reload');
+  for (const activity of ['overview','features','security','build','ai','markdown','explorer']) {
+    await evaluate(`auditStore.getState().setActivity(${JSON.stringify(activity)})`); await sleep(250);
+    assert.equal(await evaluate('!!document.querySelector(".app")'),true,activity);
+  }
+  const result = await evaluate(`(async () => {
+    const root = await navigator.storage.getDirectory();
+    const parent = await root.getDirectoryHandle('audit-projects', {create:true});
+    await auditStorage.createProject({name:'Browser audit',info:{description:'',kind:'',stack:'',created:'2026-10-27'},parent});
+    await auditStorage.changeMarkdown({kind:'create',path:'docs/note.md',text:'# Test\\n\\n<!-- preserved -->'});
+    const fs = await import('/src/storage/folder.ts');
+    const dir = await parent.getDirectoryHandle('Browser audit');
+    const files = await fs.readFolder(dir);
+    const index = await dir.getDirectoryHandle('.planner');
+    const bytes = new Uint8Array(await (await (await index.getFileHandle('index.sqlite')).getFile()).arrayBuffer());
+    const rows = await (await import('/src/storage/sqliteIndex.ts')).queryIndex(bytes,"SELECT path FROM files WHERE path='docs/note.md'");
+    auditStore.setState({activity:'markdown',markdownPath:'docs/note.md',markdownMode:'edit'});
+    return {note:files['docs/note.md'],indexed:rows.length,picker:typeof window.showDirectoryPicker};
+  })()`);
+  console.log('Folder result:', JSON.stringify(result));
+  assert.equal(result.indexed,1);
+  await waitFor('!!document.querySelector(".cm-editor")','unsupported HTML uses source editing');
+  console.log('Markdown source editor ready.');
+  await evaluate('auditStore.getState().setActivity("settings")');
+  await waitFor('!!document.querySelector(".settings-page")','settings reopens');
+  await category('Storage & recovery');
+  console.log('Settings recovery ready.');
+  const downloads=join(profile,'downloads');await mkdir(downloads,{recursive:true});
+  await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
+  await evaluate('auditStore.setState({markdownDrafts:{"docs/note.md":{base:"# Test\\n\\n<!-- preserved -->",text:"# Unsaved draft"}}});Array.from(document.querySelectorAll(".settings-page button")).find(b=>b.textContent==="Download backup").click()');
+  let downloaded;
+  for(let n=0;n<100;n++){downloaded=(await readdir(downloads)).find(name=>name.endsWith('.zip'));if(downloaded)break;await sleep(100);}
+  assert.ok(downloaded,'settings backup downloads a ZIP');
+  console.log('Settings recovery ZIP downloaded.');
+  const backup=unzipSync(await readFile(join(downloads,downloaded)));
+  assert.ok(Object.keys(backup).some(path=>path.endsWith('/docs/note.md')),'backup includes project notes');
+  const draftPath=Object.keys(backup).find(path=>path.endsWith('/.recovery/drafts/docs/note.md'));
+  assert.ok(draftPath,'backup includes separate unsaved drafts');assert.equal(strFromU8(backup[draftPath]),'# Unsaved draft');
+  // The synthetic draft has served its backup check; clear it before the unrelated reload check.
+  await evaluate('auditStore.setState({markdownDrafts:{}})');
+  await send('Page.reload'); await sleep(700);
+  assert.equal(await evaluate('(async () => (await import("/src/store/useStore.ts")).useStore.getState().project.name)()'),'Browser audit');
+  assert.deepEqual(errors,[]);
+  await writeFile(join(evidence,'browser.json'),JSON.stringify({activities:8,opfsSave:true,sqliteNoteInventory:true,reload:true,sourceEditing:true,settings:{navigation:true,themes:true,canvasPreference:true,panelWidth:true,aiVisibility:true,search:true,keyboard:true,persistence:true,narrowLayout:true,backupWithDrafts:true},errors,profile},null,2));
+  console.log('Browser checks passed: 8 activities, settings controls/search/shortcut/persistence/responsive layout/backup, OPFS save, SQLite inventory, source fallback, reload, no runtime exceptions.');
+  await send('Browser.close');
+} finally { socket?.close(); child.kill(); await server.close(); }
